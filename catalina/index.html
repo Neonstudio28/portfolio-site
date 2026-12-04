@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#847c86" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Harshit Verma — macOS Catalina Portfolio</title>
+  <meta name="description" content="An interactive macOS Catalina portfolio for Harshit Verma — student developer working across AI/ML, software engineering and 3D web. Read the projects, experience and résumé." />
+  <link rel="canonical" href="/catalina/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Harshit Verma — macOS Catalina Portfolio" />
+  <meta property="og:description" content="A working macOS Catalina desktop portfolio: projects, experience, awards and résumé." />
+  <meta property="og:url" content="/catalina/" />
+  <meta property="og:image" content="/catalina/public/assets/tokyo-balcony.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Harshit Verma — macOS Catalina Portfolio" />
+  <meta name="twitter:description" content="A working macOS Catalina desktop portfolio: projects, experience, awards and résumé." />
+  <meta name="twitter:image" content="/catalina/public/assets/tokyo-balcony.png" />
+  <meta name="author" content="Harshit Verma" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
+</head>
+<body>
+<div id="desktop" class="desktop">
+  <header class="menu-bar" id="menu-bar" aria-label="macOS Catalina menu bar">
+    <div class="menu-left">
+      <button class="menu-trigger apple-trigger" data-menu="apple" aria-label="Apple menu"><img src="./public/assets/apple.svg" alt="" /></button>
+      <button class="menu-trigger app-name" data-menu="safari">Safari</button>
+      <button class="menu-trigger" data-menu="file">File</button>
+      <button class="menu-trigger" data-menu="view">View</button>
+    </div>
+    <div class="menu-right">
+      <button class="status-button" data-status="volume" aria-label="Volume">
+        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="stroke" d="M16 8.5c1.4 1.4 1.4 5.6 0 7M18.5 6c2.8 2.8 2.8 9.2 0 12"/></svg>
+      </button>
+      <button class="status-button" data-status="wifi" aria-label="Wi-Fi">
+        <svg viewBox="0 0 24 24" class="stroke-only"><path d="M3.5 9.5c5-4.2 12-4.2 17 0M6.5 12.5c3.4-2.8 7.6-2.8 11 0M9.5 15.5c1.6-1.3 3.4-1.3 5 0"/><circle cx="12" cy="18.1" r="1.1" class="fill-dot"/></svg>
+      </button>
+      <button class="status-button battery-button" data-status="battery" aria-label="Battery"><span class="battery-shape"><i></i></span><span class="battery-percent">100%</span></button>
+      <button class="status-button" data-status="spotlight" aria-label="Spotlight">
+        <svg viewBox="0 0 24 24" class="stroke-only"><circle cx="10.5" cy="10.5" r="5.8"/><path d="m15 15 5 5"/></svg>
+      </button>
+      <button class="status-button siri-button" data-status="siri" aria-label="Siri"><span class="siri-orb"></span></button>
+      <button class="status-clock" data-status="clock" id="clock">Mon Sep 21&nbsp;&nbsp;8:37 PM</button>
+      <button class="status-button notification-button" data-status="notifications" aria-label="Notification Center"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu-popover" class="menu-popover hidden" role="menu"></div>
+  <div id="status-popover" class="status-popover hidden"></div>
+
+  <button id="portfolio-shortcut" class="desktop-shortcut" aria-label="Open Harshit Verma Showcase">
+    <span class="desktop-shortcut-icon">
+      <img src="./public/assets/catalina-icons/128x128/apps/browser.svg" alt="" />
+      <i class="alias-badge">↗</i>
+    </span>
+    <span class="desktop-shortcut-label">Harshit Verma<br/>Showcase</span>
+  </button>
+
+  <button id="photos-shortcut" class="desktop-shortcut game-desktop-shortcut photos-desktop-shortcut" data-game="photos" aria-label="Open Photos"><span class="desktop-shortcut-icon"><img src="./public/assets/custom-icons/photos.svg" alt="" /></span><span class="desktop-shortcut-label">Photos</span></button>
+
+  <button class="desktop-shortcut game-desktop-shortcut wordle-desktop-shortcut" data-game="wordle" aria-label="Open Catalina Wordle">
+    <span class="desktop-shortcut-icon"><img src="./public/assets/custom-icons/wordle.svg" alt="" /></span>
+    <span class="desktop-shortcut-label">Catalina<br/>Wordle</span>
+  </button>
+  <button class="desktop-shortcut game-desktop-shortcut trail-desktop-shortcut" data-game="trail" aria-label="Open Catalina Trail">
+    <span class="desktop-shortcut-icon"><img src="./public/assets/custom-icons/trail.svg" alt="" /></span>
+    <span class="desktop-shortcut-label">Catalina<br/>Trail</span>
+  </button>
+  <button class="desktop-shortcut game-desktop-shortcut ttt-desktop-shortcut" data-game="tictactoe" aria-label="Open Catalina Tic-Tac-Toe">
+    <span class="desktop-shortcut-icon"><img src="./public/assets/custom-icons/tictactoe.svg" alt="" /></span>
+    <span class="desktop-shortcut-label">Tic-Tac-<br/>Toe</span>
+  </button>
+  <button class="desktop-shortcut game-desktop-shortcut chess-desktop-shortcut" data-game="chess" aria-label="Open Catalina Chess">
+    <span class="desktop-shortcut-icon"><img src="./public/assets/catalina-icons/128x128/apps/chess.svg" alt="" /></span>
+    <span class="desktop-shortcut-label">Catalina<br/>Chess</span>
+  </button>
+
+  <main id="showcase-window" class="mac-window" aria-label="Safari window">
+    <div id="drag-handle" class="safari-chrome">
+      <div class="traffic-lights" aria-label="window controls">
+        <button class="traffic red" id="close-window" aria-label="Close"><span>×</span></button>
+        <button class="traffic yellow" id="minimize-window" aria-label="Minimize"><span>−</span></button>
+        <button class="traffic green" id="maximize-window" aria-label="Zoom"><span>↗</span></button>
+      </div>
+      <div class="browser-controls">
+        <div class="nav-segment" aria-label="History navigation">
+          <button class="toolbar-button nav-button" id="nav-back" aria-label="Back">
+            <svg viewBox="0 0 20 20"><path d="M12.3 4.7 7.1 10l5.2 5.3"/></svg>
+          </button>
+          <button class="toolbar-button nav-button muted" id="nav-forward" aria-label="Forward">
+            <svg viewBox="0 0 20 20"><path d="m7.7 4.7 5.2 5.3-5.2 5.3"/></svg>
+          </button>
+        </div>
+        <button class="toolbar-button sidebar-button" id="sidebar-toggle" aria-label="Show sidebar">
+          <svg viewBox="0 0 20 20"><rect x="2.8" y="3.7" width="14.4" height="12.6" rx="1.2"/><path d="M7.2 3.7v12.6"/></svg>
+        </button>
+      </div>
+      <div class="address-bar" id="address-bar" aria-label="Smart Search field">
+        <span class="site-lock" aria-hidden="true">
+          <svg viewBox="0 0 16 16"><rect x="4.1" y="7.1" width="7.8" height="6.1" rx="1.25"/><path d="M5.6 7.1V5.3a2.4 2.4 0 0 1 4.8 0v1.8"/></svg>
+        </span>
+        <span class="address-text">harshitverma.dev</span>
+        <button class="reload" id="reload" aria-label="Reload">
+          <svg viewBox="0 0 18 18"><path d="M13.8 6.1A5.7 5.7 0 1 0 14.1 11"/><path d="M13.9 2.8v3.7h-3.7"/></svg>
+        </button>
+      </div>
+      <div class="browser-actions">
+        <button class="toolbar-button" id="share-button" aria-label="Share">
+          <svg viewBox="0 0 20 20"><path d="M10 11.9V2.5M6.7 5.7 10 2.4l3.3 3.3"/><rect x="4" y="8.2" width="12" height="8.6" rx="1.7"/></svg>
+        </button>
+        <button class="toolbar-button interface-unused" id="download-button" aria-label="Downloads">
+          <svg viewBox="0 0 20 20"><path d="M10 3v9.2M6.5 9.3l3.5 3.5 3.5-3.5"/><path d="M4.2 16.3h11.6"/></svg>
+        </button>
+        <button class="toolbar-button add-tab interface-unused" id="new-tab-button" aria-label="New tab">
+          <svg viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></svg>
+        </button>
+        <button class="toolbar-button interface-unused" id="tabs-button" aria-label="Show all tabs">
+          <svg viewBox="0 0 20 20"><rect x="3.4" y="5" width="10.7" height="9.6" rx="1.1"/><path d="M6.4 2.8h8.6c.8 0 1.4.6 1.4 1.4v7.9"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="favorites-bar">
+      <button data-section="home"><img class="bookmark-icon" src="./public/assets/catalina-icons/128x128/places/folder-home.svg" alt="" /> Showcase</button>
+      <button id="favorite-github"><img class="bookmark-icon" src="./public/assets/catalina-icons/128x128/places/folder-github.svg" alt="" /> GitHub</button>
+      <a id="resume-top" href="./public/resume.pdf" target="_blank"><img class="bookmark-icon" src="./public/assets/catalina-icons/128x128/apps/accessories-document-viewer.svg" alt="" /> Resume</a>
+      <a id="recruiter-top" class="interface-unused" href="/resume/" target="_top"><img class="bookmark-icon" src="./public/assets/catalina-icons/128x128/places/folder-home.svg" alt="" /> Recruiter view</a>
+      <button data-section="projects"><img class="bookmark-icon" src="./public/assets/catalina-icons/128x128/places/folder.svg" alt="" /> Projects</button>
+      <button data-section="contact"><img class="bookmark-icon" src="./public/assets/catalina-icons/128x128/apps/internet-mail.svg" alt="" /> Contact</button>
+    </div>
+
+    <div class="browser-page" id="browser-page">
+      <aside class="showcase-sidebar" id="showcase-sidebar">
+        <div class="identity">
+          <div class="identity-name">Harshit<br/>Verma</div>
+          <div class="identity-role">Student Developer</div>
+          <div class="identity-subtitle">Showcase <span id="showcase-year">'26</span></div>
+        </div>
+        <nav class="showcase-nav" aria-label="Portfolio navigation">
+          <button class="nav-link active" data-section="home"><span class="active-dot">●</span>HOME</button>
+          <button class="nav-link" data-section="about"><span class="active-dot">●</span>ABOUT</button>
+          <button class="nav-link" data-section="experience"><span class="active-dot">●</span>EXPERIENCE</button>
+          <button class="nav-link" data-section="projects"><span class="active-dot">●</span>PROJECTS</button>
+          <button class="nav-link" data-section="contact"><span class="active-dot">●</span>CONTACT</button>
+        </nav>
+      </aside>
+
+      <section class="showcase-content" id="showcase-content" tabindex="0">
+        <article class="section-page active" data-page="home">
+          <div class="eyebrow">HARSHIT VERMA — SHOWCASE 2026</div>
+          <h1>Welcome</h1>
+          <h2>I'm Harshit Verma</h2>
+          <div class="text-block lead-copy">
+            <p>I'm a student developer based in Pune, India. I've been coding since I was 14, and I build AI/ML tools, software products, developer utilities and interactive 3D experiences — usually because I want to understand how something works well enough to make my own version of it.</p>
+            <p>Thanks for taking the time to check out my portfolio. This site lives inside a working 2019-style Mac because the interface itself is part of the project.</p>
+          </div>
+          <div class="resume-callout">
+            <div class="resume-printer" aria-hidden="true">
+              <div class="printer-paper"><i></i><i></i><i></i></div>
+              <div class="printer-body"></div>
+            </div>
+            <div><h3>Looking for my resume?</h3><a class="resume-link" href="./public/resume.pdf" target="_blank">Click here to open it.</a><br /><a class="resume-link" href="/resume/" target="_top">Or read the recruiter view →</a></div>
+          </div>
+          <div class="text-block">
+            <h3>About Me</h3>
+            <p>I've trained small language models from scratch, built a cross-platform website archiver, and released a Three.js game that placed in the top 35 of 945 entries at Cursor Vibe Jam 2026. I care about the engineering underneath the visuals just as much as the visuals themselves.</p>
+          </div>
+        </article>
+
+        <article class="section-page" data-page="about">
+          <div class="eyebrow">ABOUT</div>
+          <h1>About Me</h1>
+          <h2 id="about-subtitle">Student developer & builder</h2>
+          <div id="about-copy" class="text-block"></div>
+          <figure class="portfolio-figure">
+            <img src="./public/assets/tokyo-balcony.png" alt="3D Tokyo balcony portfolio scene" />
+            <figcaption><strong>Figure 1:</strong> The 3D Tokyo balcony that contains this Mac.</figcaption>
+          </figure>
+          <div class="text-block">
+            <h3>What I work with</h3>
+            <div class="skills-list" id="skills-list"></div>
+          </div>
+          <div class="text-block">
+            <h3>Awards &amp; Recognition</h3>
+            <p><strong>Cursor Vibe Jam 2026</strong> — Top 35 of 945 games and a judge-selected “Immersive” Standout Award for The Operator.</p>
+            <p><strong>Vivo Ignite 2026</strong> — Top 200 of roughly 100,000 participants for PehleDekho.</p>
+            <p><strong>HP Dreams Unlocked Season 1</strong> — Top 200 of roughly 29,000 participants for The Sun Is Free Here.</p>
+            <p><strong>Spectreum</strong> — Second place in a Pune inter-school website-design competition against 23 schools.</p>
+            <p><strong>OpenAI DevDay 2026</strong> — Invited to the main event at Fort Mason, San Francisco.</p>
+            <p><strong>Model United Nations</strong> — 12 conferences, with Best Delegate and Honorable Mention awards.</p>
+          </div>
+        </article>
+
+        <article class="section-page" data-page="experience">
+          <div class="eyebrow">EXPERIENCE</div>
+          <h1>Experience</h1>
+          <h2>What I've been doing</h2>
+          <div class="resume-callout compact-callout">
+            <div class="resume-printer" aria-hidden="true"><div class="printer-paper"><i></i><i></i></div><div class="printer-body"></div></div>
+            <div><h3>Need the full version?</h3><a class="resume-link" href="./public/resume.pdf" target="_blank">Open my resume.</a></div>
+          </div>
+          <div class="experience-list" id="experience-list"></div>
+        </article>
+
+        <article class="section-page" data-page="projects">
+          <div class="eyebrow">PROJECTS</div>
+          <h1>Projects</h1>
+          <h2>Selected work</h2>
+          <p>These are a few things I've built or am actively developing. Click a project to expand it, then use the links to open the live build or source when available.</p>
+          <div class="project-list" id="project-list"></div>
+        </article>
+
+        <article class="section-page" data-page="contact">
+          <div class="eyebrow">CONTACT</div>
+          <h1>Contact</h1>
+          <h2>Let's talk</h2>
+          <p>If you'd like to talk about a project, collaboration, open-source work or something I've built, these are the easiest ways to reach me.</p>
+          <div class="contact-list">
+            <button id="contact-github"><strong>GitHub</strong><span id="github-label">Add GitHub URL in content.js</span></button>
+            <button id="contact-linkedin"><strong>LinkedIn</strong><span id="linkedin-label">Add LinkedIn URL in content.js</span></button>
+            <button id="contact-x"><strong>X / Twitter</strong><span id="x-label">Add X URL in content.js</span></button>
+            <button id="contact-email"><strong>Email</strong><span id="email-label">Add email in content.js</span></button>
+          </div>
+        </article>
+
+        <footer>© 2026 Harshit Verma</footer>
+      </section>
+    </div>
+  </main>
+
+  <section id="finder-window" class="utility-window hidden" data-app-window="finder" aria-label="Finder">
+    <div class="utility-titlebar app-drag-handle"><div class="traffic-lights mini"><button class="traffic red utility-close" aria-label="Close"><span>×</span></button><button class="traffic yellow"><span>−</span></button><button class="traffic green"><span>↗</span></button></div><strong>Harshit's Mac</strong></div>
+    <div class="finder-toolbar"><button>‹</button><button>›</button><div class="view-switch">▦ ☷ ▥</div><div class="finder-search">⌕ Search</div></div>
+    <div class="finder-body"><aside><small>FAVORITES</small><button>AirDrop</button><button>Applications</button><button>Desktop</button><button>Documents</button><button>Downloads</button><small>ICLOUD</small><button>iCloud Drive</button></aside><div class="finder-files"><div class="file-tile" data-file="showcase"><img class="finder-icon" src="./public/assets/catalina-icons/128x128/places/folder.svg" alt=""/><b>Showcase</b></div><div class="file-tile" data-file="resume"><img class="finder-icon" src="./public/assets/catalina-icons/128x128/apps/accessories-document-viewer.svg" alt=""/><b>Resume.pdf</b></div><div class="file-tile" data-file="balcony"><img src="./public/assets/tokyo-balcony.png" alt=""/><b>Tokyo Balcony</b></div></div></div>
+  </section>
+
+  <section id="photos-window" class="utility-window photos-window hidden" data-app-window="photos" aria-label="Photos"><div class="utility-titlebar app-drag-handle"><div class="traffic-lights mini"><button class="traffic red utility-close" aria-label="Close"><span>×</span></button><button class="traffic yellow"><span>−</span></button><button class="traffic green"><span>↗</span></button></div><strong>Photos</strong></div><div class="photos-app-body"><aside class="photos-sidebar"><div class="photos-library-title">LIBRARY</div><button class="photos-album selected" data-photo-filter="all">Photos <b>34</b></button><button class="photos-album" data-photo-filter="nature">Nature <b>9</b></button><button class="photos-album" data-photo-filter="cities">Cities <b>8</b></button><button class="photos-album" data-photo-filter="transit">Transit <b>8</b></button><button class="photos-album" data-photo-filter="phenomena">Phenomena <b>9</b></button><div class="photos-sidebar-foot">Downloaded locally<br/>Unsplash photo references</div></aside><section class="photos-library"><div class="photos-toolbar"><div><h2>Photos</h2><span id="photos-count">34 Photos</span></div><button class="native-button" id="photos-slideshow">Slideshow</button></div><div class="photos-grid" id="photos-grid"></div></section></div></section>
+
+
+  <section id="worldclock-window" class="utility-window worldclock-window hidden" data-app-window="worldclock" aria-label="World Clock">
+    <div class="utility-titlebar dark-titlebar app-drag-handle"><div class="traffic-lights mini"><button class="traffic red utility-close" aria-label="Close"><span>×</span></button><button class="traffic yellow"><span>−</span></button><button class="traffic green"><span>↗</span></button></div><strong>World Clock</strong></div>
+    <div class="worldclock-body">
+      <div class="worldclock-hero"><span>Pune</span><strong id="worldclock-local-time">--:--:--</strong><small id="worldclock-local-date">Loading local time…</small></div>
+      <div class="worldclock-list" id="worldclock-list"></div>
+    </div>
+  </section>
+
+  <section id="notes-window" class="utility-window notes-window hidden" data-app-window="notes"><div class="utility-titlebar app-drag-handle"><div class="traffic-lights mini"><button class="traffic red utility-close"><span>×</span></button><button class="traffic yellow"><span>−</span></button><button class="traffic green"><span>↗</span></button></div><strong>Notes</strong></div><div class="notes-body"><aside><b>iCloud</b><button class="selected">Portfolio notes</button><button>Ideas</button></aside><div class="note-paper" contenteditable="true" spellcheck="false"><small id="note-date"></small><h2>Portfolio notes</h2><p>This Mac is part of my 3D portfolio. The main Showcase is in Safari.</p><p>Try Launchpad, Spotlight, the menu-bar controls and the Dock.</p></div></div></section>
+
+  <section id="terminal-window" class="utility-window terminal-window hidden" data-app-window="terminal"><div class="utility-titlebar dark-titlebar app-drag-handle"><div class="traffic-lights mini"><button class="traffic red utility-close"><span>×</span></button><button class="traffic yellow"><span>−</span></button><button class="traffic green"><span>↗</span></button></div><strong>harshit — zsh — 80×24</strong></div><div class="terminal-body" id="terminal-output"><div>Last login: <span id="terminal-login"></span> on ttys000</div><div>Type <b>help</b> for available commands.</div></div><div class="terminal-input-row"><span>harshit@macbook ~ %</span><input id="terminal-input" autocomplete="off" spellcheck="false" /></div></section>
+
+  <section id="wordle-window" tabindex="-1" class="utility-window game-window wordle-window hidden" data-app-window="wordle" aria-label="Catalina Wordle"><div class="utility-titlebar app-drag-handle"><div class="traffic-lights mini"><button class="traffic red utility-close" aria-label="Close"><span>×</span></button><button class="traffic yellow"><span>−</span></button><button class="traffic green"><span>↗</span></button></div><strong>Catalina Wordle</strong></div><div class="game-shell wordle-shell"><div class="game-heading"><div><h2>Catalina Wordle</h2><p>Guess the five-letter system secret.</p></div><button class="native-button" id="wordle-new">New Game</button></div><div class="wordle-status" id="wordle-status" aria-live="polite">6 guesses · keyboard ready</div><div class="wordle-board" id="wordle-board"></div><div class="wordle-keyboard" id="wordle-keyboard"></div></div></section>
+
+  <section id="trail-window" tabindex="-1" class="utility-window game-window trail-window hidden" data-app-window="trail" aria-label="Catalina Trail"><div class="utility-titlebar dark-titlebar app-drag-handle"><div class="traffic-lights mini"><button class="traffic red utility-close" aria-label="Close"><span>×</span></button><button class="traffic yellow"><span>−</span></button><button class="traffic green"><span>↗</span></button></div><strong>Catalina Trail — Terminal Edition</strong></div><div class="game-shell trail-shell"><div class="trail-header"><div><h2>Catalina Trail</h2><p>A short expedition through the night-side of the Mac.</p></div><button class="native-button" id="trail-new">Restart</button></div><div class="trail-stats" id="trail-stats"></div><div class="trail-log" id="trail-log" aria-live="polite"></div><div class="trail-choices" id="trail-choices"></div></div></section>
+
+  <section id="tictactoe-window" tabindex="-1" class="utility-window game-window tictactoe-window hidden" data-app-window="tictactoe" aria-label="Catalina Tic-Tac-Toe"><div class="utility-titlebar app-drag-handle"><div class="traffic-lights mini"><button class="traffic red utility-close" aria-label="Close"><span>×</span></button><button class="traffic yellow"><span>−</span></button><button class="traffic green"><span>↗</span></button></div><strong>Catalina Tic-Tac-Toe</strong></div><div class="game-shell board-game-shell"><div class="game-heading"><div><h2>Tic-Tac-Toe</h2><p>Three in a row. Clean, quick, classic.</p></div><button class="native-button" id="ttt-new">New Round</button></div><div class="board-status" id="ttt-status" aria-live="polite">Your turn · X</div><div class="ttt-board" id="ttt-board"></div><div class="board-hint">You are X · the Mac is O</div></div></section>
+
+  <section id="chess-window" tabindex="-1" class="utility-window game-window chess-window hidden" data-app-window="chess" aria-label="Catalina Chess"><div class="utility-titlebar app-drag-handle"><div class="traffic-lights mini"><button class="traffic red utility-close" aria-label="Close"><span>×</span></button><button class="traffic yellow"><span>−</span></button><button class="traffic green"><span>↗</span></button></div><strong>Catalina Chess</strong></div><div class="game-shell board-game-shell chess-shell"><div class="game-heading"><div><h2>Catalina Chess</h2><p>Local two-player board · select a piece, then a square.</p></div><button class="native-button" id="chess-new">Reset Board</button></div><div class="board-status" id="chess-status" aria-live="polite">White to move</div><div class="chess-board" id="chess-board"></div><div class="board-hint">Basic movement and captures · White starts</div></div></section>
+
+
+
+  <section id="settings-window" class="utility-window settings-window hidden" data-app-window="settings" aria-label="System Preferences">
+    <div class="utility-titlebar app-drag-handle"><div class="traffic-lights mini"><button class="traffic red utility-close" aria-label="Close"><span>×</span></button><button class="traffic yellow"><span>−</span></button><button class="traffic green"><span>↗</span></button></div><strong>System Preferences</strong></div>
+    <div class="settings-toolbar"><button class="native-button settings-showall">Show All</button><div class="settings-title">System Preferences</div><div class="finder-search">Search</div></div>
+    <div class="settings-grid">
+      <button><span class="pref-glyph general"></span><b>General</b></button><button><span class="pref-glyph wallpaper"></span><b>Desktop &amp; Screen Saver</b></button><button><span class="pref-glyph dockpref"></span><b>Dock</b></button><button><span class="pref-glyph mission"></span><b>Mission Control</b></button>
+      <button><span class="pref-glyph security"></span><b>Security &amp; Privacy</b></button><button><span class="pref-glyph network"></span><b>Network</b></button><button><span class="pref-glyph sound"></span><b>Sound</b></button><button><span class="pref-glyph keyboard"></span><b>Keyboard</b></button>
+    </div>
+    <div class="settings-detail hidden" id="settings-detail">
+      <div class="settings-detail-head"><span class="pref-glyph general" id="settings-detail-icon"></span><div><h2 id="settings-detail-title">General</h2><p id="settings-detail-copy">Portfolio demo preference pane</p></div></div>
+      <div class="settings-detail-rows" id="settings-detail-rows"></div>
+    </div>
+  </section>
+
+  <section id="calculator-window" class="utility-window calculator-window hidden" data-app-window="calculator" aria-label="Calculator">
+    <div class="utility-titlebar app-drag-handle"><div class="traffic-lights mini"><button class="traffic red utility-close" aria-label="Close"><span>×</span></button><button class="traffic yellow"><span>−</span></button><button class="traffic green"><span>↗</span></button></div><strong>Calculator</strong></div>
+    <div class="calculator-body">
+      <div class="calculator-display" id="calculator-display">0</div>
+      <div class="calculator-grid" id="calculator-grid"></div>
+    </div>
+  </section>
+
+  <section id="demo-app-window" class="utility-window demo-app-window hidden" data-app-window="demo" aria-label="Application">
+    <div class="utility-titlebar app-drag-handle"><div class="traffic-lights mini"><button class="traffic red utility-close" aria-label="Close"><span>×</span></button><button class="traffic yellow"><span>−</span></button><button class="traffic green"><span>↗</span></button></div><strong id="demo-app-title">Application</strong></div>
+    <div class="demo-app-body">
+      <img id="demo-app-icon" alt="" />
+      <div class="demo-app-copy">
+        <h2 id="demo-app-heading">Application</h2>
+        <p id="demo-app-description"></p>
+        <div class="demo-app-meta"><span>Included with macOS Catalina</span><span>Portfolio demo edition</span></div>
+        <div class="demo-app-actions"><button class="native-button" id="demo-open-showcase">Open Showcase</button><button class="native-button" id="demo-open-launchpad">Launchpad</button></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="about-dialog" class="about-dialog hidden" role="dialog" aria-modal="true"><div class="about-card"><button class="dialog-close" id="dialog-close" aria-label="Close"></button><div class="catalina-mark"><img src="./public/assets/apple.svg" alt="" /></div><h2>macOS Catalina</h2><p>Version 10.15.7</p><div class="about-rule"></div><p><strong>Harshit's MacBook Air</strong><br/>Portfolio Computer</p><button class="native-button" id="system-report">System Report…</button></div></div>
+
+  <div id="launchpad" class="launchpad hidden" aria-label="Launchpad"><div class="launchpad-blur"></div><button id="launchpad-close" class="launchpad-close" aria-label="Close Launchpad" title="Close Launchpad">×</button><div class="launchpad-content"><div class="launchpad-search">⌕ <input id="launchpad-search" placeholder="Search" /></div><div class="launchpad-grid" id="launchpad-grid"></div><div class="launchpad-dots"><span class="active"></span><span></span></div></div></div>
+
+  <div id="spotlight" class="spotlight hidden"><div class="spotlight-box"><div class="spotlight-input"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="spotlight-input" placeholder="Spotlight Search" /></div><div class="spotlight-results" id="spotlight-results"></div></div></div>
+
+  <div class="dock-zone" id="dock-zone"><div class="dock" id="dock"></div></div>
+  <div id="app-toast" class="native-toast hidden"></div>
+  <div id="context-menu" class="context-menu hidden"></div>
+</div>
+<script src="./content.js?v=5"></script>
+<script src="./app.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="robots" content="noindex">
+<title>Balcony study</title>
+<style>
+  body { margin: 0; background: radial-gradient(ellipse 64% 58% at 49% 62%, #e3e0d9 0%, #d3d1cc 33%, transparent 82%), linear-gradient(170deg, #aaa9ac, #c3c1c1); font: 14px system-ui, sans-serif; }
+  canvas { position: relative; z-index: 2; display: block; width: 100vw; height: 100dvh; touch-action: none; }
+  #status { position: fixed; inset: 50% 0 auto; text-align: center; pointer-events: none; }
+  #screen-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  #screen-layer iframe { width: 100%; height: 100%; border: 0; pointer-events: auto; background: #111; }
+  #screen-pixels { position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(90deg, rgba(255,0,0,.92) 0, rgba(255,0,0,.92) 1px, rgba(0,230,16,.92) 1px, rgba(0,230,16,.92) 2px, rgba(16,32,255,.92) 2px, rgba(16,32,255,.92) 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.34) 0, rgba(0,0,0,.34) .45px, transparent .45px, transparent 3px), repeating-linear-gradient(0deg, rgba(0,0,0,.48) 0, rgba(0,0,0,.48) .55px, transparent .55px, transparent 3px); background-blend-mode: multiply, multiply, normal; mix-blend-mode: multiply; opacity: 0; }
+  body.laptop-focused #sound-toggle { display: none; }
+  #sound-toggle { position: fixed; top: 18px; right: 18px; z-index: 3; border: 1px solid #7776; border-radius: 999px; padding: 9px 14px; background: #f5f3efdd; color: #292824; font: 12px system-ui; cursor: pointer; }
+  #laptop-exit { position: fixed; top: 18px; left: 18px; z-index: 5; display: none; border: 1px solid #7776; border-radius: 999px; padding: 9px 14px; background: #f5f3efdd; color: #292824; font: 12px system-ui; cursor: pointer; }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<button id="sound-toggle" type="button" aria-pressed="false">Sound off</button>
+<canvas aria-label="Balcony with a garden wall and a cat on the railing, viewed from a fixed camera. Select the laptop to interact with it."></canvas>
+<div role="status" id="status">Loading balcony…</div>
+<script type="module">
+import * as THREE from 'three';
+import { findVisibleDisplayFace, findRecessedScreenPanel } from './screen-fit.js';
+import { addBalconyDecor } from './decor.js';
+import { setupFestoonWind } from './festoon-wind.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+
+function setupBalconySound() {
+  const breeze = new Audio('../balcony_output/audio/breeze.mp3');
+  const chimes = new Audio('../balcony_output/audio/wind_chimes_bells.mp3');
+  breeze.loop = chimes.loop = true;
+  breeze.volume = .12;
+  chimes.volume = .11;
+  breeze.preload = chimes.preload = 'none';
+  const button = document.querySelector('#sound-toggle');
+  let enabled = false;
+  button.addEventListener('click', async () => {
+    if (!enabled) {
+      try {
+        await Promise.all([breeze.play(), chimes.play()]);
+        enabled = true;
+      } catch (error) {
+        breeze.pause(); chimes.pause();
+        button.textContent = 'Tap to enable sound';
+        return;
+      }
+    } else {
+      breeze.pause(); chimes.pause(); enabled = false;
+    }
+    button.textContent = enabled ? 'Sound on · balcony' : 'Sound off';
+    button.setAttribute('aria-pressed', String(enabled));
+  });
+  return { breeze, chimes };
+}
+
+function mountCatalinaScreen(root, camera, cssScene, scene) {
+  const display = root.getObjectByName('Laptop_Mesh_1');
+  if (!display?.isMesh) return;
+  root.updateMatrixWorld(true);
+  camera.updateMatrixWorld(true);
+  // Identify the LCD from the repo's laptop-facing pose, not the orbiting viewer.
+  const screenView = camera.clone();
+  screenView.position.set(-6.289, 1.515, 3.808);
+  screenView.updateMatrixWorld(true);
+  const face = findVisibleDisplayFace(display, screenView);
+  let best;
+  try {
+    best = findRecessedScreenPanel(display, face);
+  } catch {
+    best = {...face, width: face.width * .9, height: face.height * .9};
+  }
+  const displayBasis = new THREE.Matrix3().setFromMatrix4(display.matrixWorld);
+  const worldWidth = best.width * best.xAxis.clone().applyMatrix3(displayBasis).length();
+  const worldHeight = best.height * best.yAxis.clone().applyMatrix3(displayBasis).length();
+  const cssWidth = 1440;
+  const cssHeight = Math.round(cssWidth * worldHeight / worldWidth);
+  const frame = document.createElement('div');
+  frame.style.width = `${cssWidth}px`; frame.style.height = `${cssHeight}px`;
+  frame.style.overflow = 'hidden';
+  frame.style.backfaceVisibility = 'hidden';
+  frame.style.clipPath = 'inset(0)';
+  frame.style.pointerEvents = 'none';
+  const iframe = document.createElement('iframe');
+  iframe.src = '../catalina/?embedded=1&v=6'; iframe.title = 'macOS Catalina portfolio'; iframe.loading = 'eager';
+  iframe.setAttribute('allow', 'fullscreen');
+  iframe.style.pointerEvents = 'none';
+  frame.appendChild(iframe);
+  const pixels = document.createElement('div');
+  pixels.id = 'screen-pixels';
+  pixels.setAttribute('aria-hidden', 'true');
+  frame.appendChild(pixels);
+  const screen = new CSS3DObject(frame);
+  const localBasis = new THREE.Matrix4().makeBasis(best.xAxis, best.yAxis, best.normal);
+  const localPosition = best.center.clone().addScaledVector(best.normal, .0007);
+  const scaleX = best.width / cssWidth * .998;
+  const scaleY = best.height / cssHeight * .998;
+  const localMatrix = new THREE.Matrix4().compose(
+    localPosition,
+    new THREE.Quaternion().setFromRotationMatrix(localBasis),
+    new THREE.Vector3(scaleX, scaleY, scaleX)
+  );
+  // CSS and WebGL have separate scenes; carry the complete model transform across.
+  screen.matrixAutoUpdate = false;
+  screen.matrix.multiplyMatrices(display.matrixWorld, localMatrix);
+  const worldNormal = best.normal.clone().applyNormalMatrix(
+    new THREE.Matrix3().getNormalMatrix(display.matrixWorld)
+  );
+  const worldCenter = new THREE.Vector3().setFromMatrixPosition(screen.matrix);
+  cssScene.add(screen);
+  // Cut a depth-tested window in WebGL; walls and the lid still cover the iframe below.
+  const aperture = new THREE.Mesh(
+    new THREE.PlaneGeometry(cssWidth, cssHeight),
+    new THREE.MeshBasicMaterial({ color: 0x000000, blending: THREE.NoBlending, opacity: 0 })
+  );
+  aperture.matrixAutoUpdate = false;
+  aperture.matrix.copy(screen.matrix);
+  aperture.userData.laptopScreen = true;
+  scene.add(aperture);
+  const hitPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(cssWidth * 1.04, cssHeight * 1.04),
+    new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false })
+  );
+  hitPlane.matrixAutoUpdate = false;
+  hitPlane.matrix.copy(screen.matrix);
+  hitPlane.matrix.setPosition(worldCenter.clone().addScaledVector(worldNormal, .006));
+  hitPlane.userData.laptopScreen = true;
+  hitPlane.userData.hitOnly = true;
+  scene.add(hitPlane);
+  const viewDirection = new THREE.Vector3();
+  const updateVisibility = () => {
+    const facing = viewDirection.subVectors(camera.position, worldCenter).dot(worldNormal) > 0;
+    frame.style.visibility = facing ? 'visible' : 'hidden';
+    // Reveal subpixels only when they are large enough to resolve, avoiding distant moiré.
+    const pixelWidth = Math.abs(screen.element.getBoundingClientRect().width) / 480;
+    pixels.style.opacity = THREE.MathUtils.smoothstep(pixelWidth, 1.2, 2.1) * .16;
+  };
+  updateVisibility();
+  return {center: worldCenter, normal: worldNormal, width: worldWidth, height: worldHeight, updateVisibility, frame, iframe, model: display.parent, aperture, hitPlane};
+}
+
+const windUniforms = {uWindTime: {value: 0}};
+function setupPlantFoliageWind(mesh) {
+  const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  mats.forEach(mat => {
+    if (!mat || mat.userData.hasFoliageWind) return;
+    const name = (mat.name || '').toLowerCase();
+
+    let shaderSnippet = null;
+    let cacheKey = null;
+
+    if (name.includes('majestypalm')) {
+      cacheKey = 'foliage-wind-palm-v1';
+      shaderSnippet = `
+        float h = clamp(position.y / 1.76, 0.0, 1.0);
+        float palmBend = h * h;
+        float wave1 = sin(uWindTime * 1.5 + position.x * 2.2 + position.z * 1.8);
+        float wave2 = cos(uWindTime * 2.3 + position.x * 1.4 + position.z * 2.5);
+        transformed.x += (wave1 * 0.050 + wave2 * 0.018) * palmBend;
+        transformed.z += (wave2 * 0.040 - wave1 * 0.014) * palmBend;
+        transformed.y -= (abs(wave1) + abs(wave2)) * 0.012 * palmBend;
+      `;
+    } else if (name.includes('snakeplant')) {
+      cacheKey = 'foliage-wind-snake-v1';
+      shaderSnippet = `
+        float h = clamp(position.y / 1.31, 0.0, 1.0);
+        float snakeBend = h * h;
+        float wave = sin(uWindTime * 1.7 + position.x * 3.0);
+        transformed.x += wave * 0.018 * snakeBend;
+        transformed.z += cos(uWindTime * 1.4 + position.z * 2.5) * 0.014 * snakeBend;
+      `;
+    } else if (name.includes('pothos') || name.includes('maidenhair') || name.includes('fern')) {
+      cacheKey = 'foliage-wind-shelf-v1';
+      shaderSnippet = `
+        float h = clamp(position.y / 0.60, 0.1, 1.0);
+        float flutter = sin(uWindTime * 3.4 + position.x * 6.0 + position.z * 5.0) * 0.012;
+        float sway = sin(uWindTime * 1.6 + position.x * 2.2) * 0.018 * h;
+        transformed.x += sway + flutter;
+        transformed.y += flutter * 0.4;
+        transformed.z += cos(uWindTime * 1.8 + position.z * 3.5) * 0.014 * h;
+      `;
+    } else if (name.includes('houseplant')) {
+      cacheKey = 'foliage-wind-houseplant-v1';
+      shaderSnippet = `
+        float h = clamp(position.y / 5.9, 0.0, 1.0);
+        float leafWave = sin(uWindTime * 1.3 + position.x * 0.8 + position.z * 0.8) * 0.038 * h * h;
+        transformed.x += leafWave;
+        transformed.z += cos(uWindTime * 1.1 + position.x * 0.6) * 0.028 * h * h;
+        transformed.y -= abs(leafWave) * 0.12;
+      `;
+    } else if (name.includes('haworthia')) {
+      cacheKey = 'foliage-wind-succulent-v1';
+      shaderSnippet = `
+        float h = clamp(position.y / 0.96, 0.0, 1.0);
+        transformed.x += sin(uWindTime * 2.0 + position.z * 3.0) * 0.004 * h;
+      `;
+    } else if (name === 'material.002') {
+      cacheKey = 'foliage-wind-branch-v1';
+      shaderSnippet = `
+        float dist = clamp(-position.y, 0.0, 1.2);
+        float vineFlutter = sin(uWindTime * 2.6 + position.x * 4.5 + position.y * 3.0) * 0.018 * dist;
+        transformed.x += vineFlutter;
+        transformed.z += cos(uWindTime * 2.0 + position.z * 4.0 + position.y * 2.5) * 0.014 * dist;
+      `;
+    } else if (name === 'green' || name.includes('monstera')) {
+      cacheKey = 'foliage-wind-monstera-v1';
+      shaderSnippet = `
+        float h = clamp(position.y / 1.85, 0.0, 1.0);
+        float leafSway = sin(uWindTime * 1.3 + position.x * 1.8 + position.z * 1.5) * 0.030 * h * h;
+        float leafFlutter = cos(uWindTime * 2.7 + position.x * 3.5 + position.z * 2.8) * 0.012 * h;
+        transformed.x += leafSway + leafFlutter;
+        transformed.z += cos(uWindTime * 1.1 + position.z * 1.6) * 0.022 * h * h;
+        transformed.y -= (abs(leafSway) + abs(leafFlutter)) * 0.12;
+      `;
+    } else if (name === 'material.001' || name === 'material') {
+      cacheKey = 'foliage-wind-wall-ivy-v1';
+      shaderSnippet = `
+        float ivyDist = clamp(-position.y / 8.0, 0.1, 1.0);
+        float ivyFlutter = sin(uWindTime * 2.4 + position.y * 2.5) * 0.012 * ivyDist;
+        transformed.x += abs(ivyFlutter);
+        transformed.z += sin(uWindTime * 1.9 + position.y * 3.0) * 0.010 * ivyDist;
+      `;
+    }
+
+    if (shaderSnippet) {
+      mat.userData.hasFoliageWind = true;
+      mat.customProgramCacheKey = () => cacheKey;
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uWindTime = windUniforms.uWindTime;
+        shader.vertexShader = `uniform float uWindTime;\n` + shader.vertexShader;
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>\n${shaderSnippet}`
+        );
+      };
+    }
+  });
+}
+
+
+function addCoffeeSteam(scene, balcony) {
+  const coffee = balcony.getObjectByName('Coffee_surface') || balcony.getObjectByName('Coffee surface');
+  if (!coffee) return {update() {}};
+  balcony.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(coffee);
+  const origin = bounds.getCenter(new THREE.Vector3());
+  origin.y = bounds.max.y + .003;
+  const cupWidth = Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z, .075);
+  const group = new THREE.Group();
+  group.name = 'Realistic hot coffee steam';
+
+  const vertexShader = `varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`;
+  const fragmentShader = `varying vec2 vUv;
+    uniform float uTime;
+    uniform float uPhase;
+    uniform float uStrength;
+    float filament(vec2 uv, float phase, float lean, float frequency, float widthScale) {
+      float y = uv.y;
+      float center = .5 + lean * y * y
+        + sin(y * frequency - uTime * 1.65 + phase) * (.075 + .24 * y)
+        + sin(y * frequency * 2.25 - uTime * .82 + phase * 1.7) * .07 * y;
+      float width = mix(.021, .086, pow(y, 1.3)) * widthScale;
+      float d = abs(uv.x - center);
+      float core = 1.0 - smoothstep(width * .18, width, d);
+      float halo = 1.0 - smoothstep(width, width * 2.2, d);
+      float grain = .78 + .22 * sin(y * 43.0 - uTime * 3.6 + sin(y * 13.0 + phase));
+      float breakup = mix(1.0, .70 + .30 * sin(y * 29.0 - uTime * 2.4 + phase * 2.0), smoothstep(.42, .86, y));
+      return (core * .54 + halo * .15) * grain * breakup;
+    }
+    void main() {
+      float y = vUv.y;
+      float lowerFade = smoothstep(.015, .09, y);
+      float upperFade = 1.0 - smoothstep(.68, 1.0, y);
+      float vapor = filament(vUv, uPhase, .48, 8.8, 1.0);
+      vapor += filament(vUv + vec2(.055, 0.0), uPhase + 2.35, .14, 7.2, .72) * .24;
+      float alpha = vapor * lowerFade * upperFade * uStrength;
+      gl_FragColor = vec4(.91, .96, 1.0, alpha);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`;
+
+  const wisps = [];
+  const width = cupWidth * 1.05;
+  const height = cupWidth * 2.8;
+  for (let i = 0; i < 2; i++) {
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      side: THREE.DoubleSide,
+      uniforms: {
+        uTime: {value: 0},
+        uPhase: {value: i * 2.17},
+        uStrength: {value: i === 0 ? .52 : .38}
+      },
+      vertexShader,
+      fragmentShader
+    });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height, 1, 32), material);
+    mesh.raycast = () => {};
+    mesh.userData.steamEffect = true;
+    mesh.renderOrder = 4;
+    mesh.position.copy(origin);
+    mesh.position.y += height * .5 - cupWidth * .025;
+    mesh.position.x += (i - .5) * cupWidth * .12;
+    mesh.position.z += (i % 2 ? -1 : 1) * cupWidth * .055;
+    group.add(mesh);
+    wisps.push({mesh, material, baseStrength: material.uniforms.uStrength.value, baseAngle: (i - .5) * .34, phase: i * .37});
+  }
+  scene.add(group);
+
+  function update(time, camera) {
+    const yaw = camera ? Math.atan2(camera.position.x - origin.x, camera.position.z - origin.z) : 0;
+    const distanceBoost = camera ? THREE.MathUtils.clamp(camera.position.distanceTo(origin) / 2.4, 1, 2.4) : 1;
+    for (const wisp of wisps) {
+      wisp.material.uniforms.uTime.value = time + wisp.phase;
+      wisp.material.uniforms.uStrength.value = wisp.baseStrength * distanceBoost;
+      wisp.mesh.scale.x = 1 + (distanceBoost - 1) * .68;
+      wisp.mesh.scale.y = 1 + (distanceBoost - 1) * .12;
+      wisp.mesh.rotation.y = yaw + wisp.baseAngle + Math.sin(time * .22 + wisp.phase) * .045;
+    }
+  }
+  update(0, null);
+  return {update};
+}
+
+function addDoorLight(scene, balcony) {
+  const wood = new THREE.MeshStandardMaterial({color: 0x544333, roughness: .88});
+  const slit = new THREE.MeshBasicMaterial({color: 0xffdfaa, toneMapped: false});
+  const effect = new THREE.Group();
+  effect.name = 'Slatted door sunlight';
+  // Depth-tested ribbons keep the haze behind furniture, not over the entire image.
+  const haze = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: {strength: {value: .16}},
+    vertexShader: `varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec2 vUv; uniform float strength;
+      void main() {
+        float edge = smoothstep(0.0, .12, vUv.x) * smoothstep(0.0, .12, 1.0-vUv.x);
+        float fade = pow(1.0-vUv.y, 1.4);
+        gl_FragColor = vec4(1.0, .83, .57, edge * fade * strength);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  });
+  const pool = haze.clone();
+  pool.uniforms.strength.value = .28;
+  function ribbon(points, material) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3));
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute([0,0, 1,0, 0,1, 1,1], 2));
+    geometry.setIndex([0,1,2, 2,1,3]);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.userData.lightEffect = true;
+    effect.add(mesh);
+  }
+  const panelBounds = [];
+  balcony.updateMatrixWorld(true);
+  const deck = balcony.getObjectByName('Cedar_decking_00');
+  const floorY = deck ? new THREE.Box3().setFromObject(deck).max.y + .006 : .04;
+  balcony.traverse(node => {
+    if (!node.isMesh || !node.name.startsWith('Sliding_shoji_panel')) return;
+    const bounds = new THREE.Box3().setFromObject(node);
+    panelBounds.push(bounds);
+    const x = bounds.max.x + .025;
+    const low = bounds.min.z + .045, high = bounds.max.z - .045;
+    node.material = new THREE.MeshStandardMaterial({color: 0x302a22, roughness: 1});
+    for (let y = bounds.min.y + .07; y < bounds.max.y - .04; y += .145) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(.045, .12, high-low), wood);
+      slat.position.set(x, y, (low+high)/2);
+      slat.rotation.z = -.12;
+      effect.add(slat);
+      const opening = new THREE.Mesh(new THREE.PlaneGeometry(high-low, .018), slit);
+      opening.userData.lightEffect = true;
+      opening.rotation.y = Math.PI/2;
+      opening.position.set(x-.003, y+.072, (low+high)/2);
+      effect.add(opening);
+      if (y < .65) continue;
+      const reach = (y+.072-floorY) / .9;
+      const endX = x+reach, drift = -.20*reach;
+      ribbon([[x+.03,y+.072,low], [x+.03,y+.072,high],
+        [endX,floorY,low+drift], [endX,floorY,high+drift]], haze);
+      ribbon([[endX-.025,floorY+.012,low+drift], [endX-.025,floorY+.012,high+drift],
+        [endX+.065,floorY+.012,low+drift], [endX+.065,floorY+.012,high+drift]], pool);
+    }
+  });
+  if (panelBounds.length) {
+    const allPanels = panelBounds.reduce((all, bounds) => all.union(bounds), new THREE.Box3());
+    const centerZ = (allPanels.min.z + allPanels.max.z) * .5;
+    const centerY = allPanels.min.y + (allPanels.max.y - allPanels.min.y) * .62;
+    const spill = new THREE.SpotLight(0xffb86d, 2.2, 4.2, .48, .9, 1.35);
+    spill.position.set(allPanels.max.x + .03, centerY, centerZ);
+    spill.target.position.set(allPanels.max.x + 1.65, floorY, centerZ - .22);
+    effect.add(spill, spill.target);
+
+    const floorGlow = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: {strength: {value: .24}},
+      vertexShader: haze.vertexShader,
+      fragmentShader: haze.fragmentShader
+    });
+    const nearX = allPanels.max.x + .04;
+    const farX = allPanels.max.x + 2.45;
+    const low = allPanels.min.z + .08, high = allPanels.max.z - .08;
+    ribbon([[nearX,floorY+.015,low], [nearX,floorY+.015,high],
+      [farX,floorY+.015,low-.48], [farX,floorY+.015,high-.48]], floorGlow);
+  }
+  scene.add(effect);
+}
+
+const status = document.querySelector('#status');
+try {
+  const renderer = new THREE.WebGLRenderer({canvas: document.querySelector('canvas'), antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = .74;
+  const scene = new THREE.Scene();
+  // A fixed softbox environment fills both sides, including reflective materials.
+  const room = new RoomEnvironment();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(room, .035).texture;
+  room.dispose();
+  pmrem.dispose();
+  const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
+  const cssScene = new THREE.Scene();
+  const cssRenderer = new CSS3DRenderer();
+  cssRenderer.domElement.id = 'screen-layer';
+  document.body.appendChild(cssRenderer.domElement);
+  const lockedWidePosition = new THREE.Vector3(-5.9167, 2.625, 7.8468);
+  const lockedWideTarget = new THREE.Vector3(-5.0025, 1.3748, -.0025);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.copy(lockedWideTarget);
+  controls.enabled = false;
+  controls.enableDamping = false;
+  controls.enableRotate = false;
+  controls.enableZoom = false;
+  controls.enablePan = false;
+  const key = new THREE.DirectionalLight(0xfff8ee, .72);
+  key.target.position.set(-5, 0, 0);
+  key.position.set(-2, 12, -6);
+  key.castShadow = true;
+  Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, far: 32 });
+  key.shadow.mapSize.set(512, 512);
+  key.shadow.radius = 10;
+  key.shadow.normalBias = .02;
+  key.shadow.bias = -.001;
+  key.shadow.blurSamples = 8;
+  scene.add(key.target);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.ShadowMaterial({opacity: .22}));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(-5, -.52, 0);
+  floor.receiveShadow = true;
+  scene.add(floor);
+  scene.add(key, new THREE.HemisphereLight(0xffffff, 0xe4e0da, .70));
+
+  const draco = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+  const loader = new GLTFLoader().setDRACOLoader(draco).setPath('../balcony_output/');
+  const [balcony, plants, cat, lantern] = await Promise.all([
+    'cozy_tokyo_balcony_sitting_cat_web.glb', 'plants/balcony_plants.glb', 'animated_cat_sitting_on_rail.glb', 'lantern/japanese_paper_lantern_placed.glb'
+  ].map(path => loader.loadAsync(path)));
+  const wall = balcony.scene.getObjectByName('Apartment_wall');
+  const deck = balcony.scene.getObjectByName('Cedar_decking_00');
+  balcony.scene.updateMatrixWorld(true);
+  const deckBounds = new THREE.Box3().setFromObject(deck);
+  const wallReturnOffsetX = -.18;
+  const floorOverlap = .01;
+  const textures = new THREE.TextureLoader().setPath('./concrete/');
+  const [map, normalMap, roughnessMap] = await Promise.all(
+    ['Diffuse', 'nor_gl', 'Rough'].map(channel => textures.loadAsync(channel + '.jpg'))
+  );
+  map.colorSpace = THREE.SRGBColorSpace;
+  for (const texture of [map, normalMap, roughnessMap]) {
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  }
+
+  // Keep the concrete grain at a restrained architectural scale.
+  const { position, normal } = wall.geometry.attributes;
+  const uv = [];
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    const nx = normal.getX(i), ny = normal.getY(i), nz = normal.getZ(i);
+    if (Math.abs(nx) > .5) uv.push(-z * Math.sign(nx) / 6, y / 6);
+    else if (Math.abs(ny) > .5) uv.push(x / 6, -z * Math.sign(ny) / 6);
+    else uv.push(x * Math.sign(nz) / 6, y / 6);
+  }
+  wall.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  wall.material = new THREE.MeshStandardMaterial({
+    color: 0xfff5e8, map, normalMap, roughnessMap, roughness: 1, metalness: 0
+  });
+  const wallBody = new THREE.Mesh(
+    new THREE.BoxGeometry(.32, 3.65, 5.8),
+    new THREE.MeshStandardMaterial({ color: 0xc4b8a6, roughness: .94 })
+  );
+  wallBody.name = 'Solid concrete wall return';
+  wallBody.position.set(
+    wall.position.x + wallReturnOffsetX,
+    deckBounds.max.y + 3.65 / 2 - floorOverlap,
+    wall.position.z
+  );
+  wallBody.castShadow = wallBody.receiveShadow = true;
+  scene.add(wallBody);
+
+  // This balcony export also contains a distant tower and superseded foliage.
+  balcony.scene.traverse(node => {
+    if (node.isLight || /skytree|qingkong|lower.floor|apartment.facade.below|leaf|stem|monstera|potting.soil|pebble.grey/i.test(node.name)) node.visible = false;
+  });
+  // The split-leaf monstera uses a separate material from its patterned planter.
+  const foliage = new Set();
+  plants.scene.traverse(node => {
+    if (!node.isMesh) return;
+    for (const material of [].concat(node.material)) {
+      if (node.name === 'Plant_Corner_Monstera_Leaves' || /_leaf$/i.test(material.name)) foliage.add(material);
+    }
+  });
+  for (const material of foliage) {
+    material.color.multiply(new THREE.Color(.52, .70, .48));
+    material.envMapIntensity = .42;
+  }
+  await addBalconyDecor(scene, balcony.scene, plants.scene, renderer);
+  plants.scene.traverse(node => { if (node.isMesh) setupPlantFoliageWind(node); });
+  addDoorLight(scene, balcony.scene);
+  const coffeeSteam = addCoffeeSteam(scene, balcony.scene);
+  plants.scene.position.x = -5;
+  cat.scene.position.set(-4.15, 1.540, -2.70);
+  scene.add(balcony.scene, plants.scene, cat.scene);
+  lantern.scene.name = 'Hanging balcony lantern';
+  lantern.scene.position.set(-7.4, 3.47, -1.2);
+  const lanternPapers = [];
+  lantern.scene.traverse(node => {
+    if (!node.isMesh) return;
+    node.castShadow = node.receiveShadow = true;
+    for (const material of [].concat(node.material)) {
+      if (material.name !== 'lantern') continue;
+      material.emissive.set(0xffbd83);
+      material.emissiveIntensity = 1.35;
+      lanternPapers.push(material);
+    }
+  });
+  scene.add(lantern.scene);
+  const lanternGlow = new THREE.PointLight(0xffbd83, 1.8, 4, 2);
+  lanternGlow.position.set(-7.4, 2.72, -1.2);
+  scene.add(lanternGlow);
+  // Only the static balcony casts onto the studio floor.
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  balcony.scene.traverse(node => {
+    if (!node.isMesh) return;
+    node.castShadow = true;
+    for (const material of [].concat(node.material)) {
+      if (material.emissive) material.emissiveIntensity = Math.min(material.emissiveIntensity, .42);
+    }
+  });
+  const festoonWind = setupFestoonWind(THREE, balcony.scene);
+  const mixer = new THREE.AnimationMixer(cat.scene);
+  const sound = setupBalconySound();
+  const clip = THREE.AnimationClip.findByName(cat.animations, 'Grooming') || cat.animations[0];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (clip && !reducedMotion.matches) mixer.clipAction(clip).play();
+
+  function resize() {
+    camera.aspect = innerWidth / innerHeight;
+    const referenceAspect = 1540 / 1084;
+    // Preserve the reference's horizontal framing instead of widening it on large screens.
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(
+      Math.tan(THREE.MathUtils.degToRad(35 / 2)) * referenceAspect / camera.aspect
+    ));
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight, false);
+    cssRenderer.setSize(innerWidth, innerHeight);
+  }
+  resize();
+  camera.position.copy(lockedWidePosition);
+  controls.update();
+  const laptopSurface = mountCatalinaScreen(balcony.scene, camera, cssScene, scene);
+  function setupLaptopInteraction(surface) {
+    const aim = new THREE.Vector2();
+    const current = new THREE.Vector2();
+    const appliedPosition = new THREE.Vector3();
+    const appliedTarget = new THREE.Vector3();
+    const right = new THREE.Vector3();
+    const up = new THREE.Vector3();
+    const pointer = new THREE.Vector2();
+    const raycaster = new THREE.Raycaster();
+    const box = new THREE.Box3();
+    const corner = new THREE.Vector3();
+    const offset = new THREE.Vector3();
+    const exitButton = document.createElement('button');
+    exitButton.id = 'laptop-exit';
+    exitButton.type = 'button';
+    exitButton.textContent = 'Back to balcony';
+    exitButton.setAttribute('aria-label', 'Return to the balcony view');
+    document.body.appendChild(exitButton);
+
+    let focused = false;
+    let transition = null;
+    let savedPose = null;
+    let pointerStart = null;
+
+    function clearParallax() {
+      camera.position.sub(appliedPosition);
+      controls.target.sub(appliedTarget);
+      appliedPosition.set(0, 0, 0);
+      appliedTarget.set(0, 0, 0);
+      aim.set(0, 0);
+      current.set(0, 0);
+    }
+
+    function setScreenInput(enabled) {
+      cssRenderer.domElement.style.zIndex = enabled ? '4' : '1';
+      surface.frame.style.pointerEvents = enabled ? 'auto' : 'none';
+      surface.iframe.style.pointerEvents = enabled ? 'auto' : 'none';
+      document.body.classList.toggle('laptop-focused', enabled);
+      if (enabled) exitButton.style.display = 'block';
+    }
+
+    function beginTransition(enter) {
+      if (transition || (enter && focused) || (!enter && !focused)) return;
+      clearParallax();
+      let targetPosition, targetQuaternion, targetTarget;
+
+      if (enter) {
+        savedPose = {
+          position: camera.position.clone(),
+          quaternion: camera.quaternion.clone(),
+          target: controls.target.clone(),
+          fov: camera.fov,
+          controlsEnabled: controls.enabled
+        };
+        const halfFov = THREE.MathUtils.degToRad(camera.fov * .5);
+        const widthDistance = (surface.width * .5) / (Math.tan(halfFov) * camera.aspect);
+        const heightDistance = (surface.height * .5) / Math.tan(halfFov);
+        const distance = Math.max(widthDistance, heightDistance) * 1.08;
+        targetTarget = surface.center.clone();
+        targetPosition = surface.center.clone().addScaledVector(surface.normal, distance);
+        targetQuaternion = new THREE.Quaternion().setFromRotationMatrix(
+          new THREE.Matrix4().lookAt(targetPosition, targetTarget, camera.up)
+        );
+      } else {
+        targetPosition = savedPose.position.clone();
+        targetQuaternion = savedPose.quaternion.clone();
+        targetTarget = savedPose.target.clone();
+        setScreenInput(false);
+        exitButton.textContent = 'Returning…';
+        exitButton.disabled = true;
+      }
+
+      controls.enabled = false;
+      transition = {
+        entering: enter,
+        started: performance.now(),
+        duration: enter ? 2000 : 650,
+        fromPosition: camera.position.clone(),
+        fromQuaternion: camera.quaternion.clone(),
+        fromTarget: controls.target.clone(),
+        fromFov: camera.fov,
+        targetFov: enter ? camera.fov : savedPose.fov,
+        targetPosition,
+        targetQuaternion,
+        targetTarget
+      };
+    }
+
+    function finishTransition() {
+      const entering = transition.entering;
+      transition = null;
+      focused = entering;
+      if (entering) {
+        setScreenInput(true);
+      } else {
+        camera.position.copy(savedPose.position);
+        camera.quaternion.copy(savedPose.quaternion);
+        camera.fov = savedPose.fov;
+        camera.updateProjectionMatrix();
+        controls.target.copy(savedPose.target);
+        controls.enabled = savedPose.controlsEnabled;
+        exitButton.textContent = 'Back to balcony';
+        exitButton.disabled = false;
+        exitButton.style.display = 'none';
+        savedPose = null;
+      }
+    }
+
+    function update(delta, now) {
+      camera.position.sub(appliedPosition);
+      controls.target.sub(appliedTarget);
+      appliedPosition.set(0, 0, 0);
+      appliedTarget.set(0, 0, 0);
+
+      if (transition) {
+        const t = Math.min(1, (now - transition.started) / transition.duration);
+        // TWEEN.Easing.Quintic.InOut from the original Camera.transition().
+        const eased = t < .5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2;
+        camera.position.lerpVectors(transition.fromPosition, transition.targetPosition, eased);
+        controls.target.lerpVectors(transition.fromTarget, transition.targetTarget, eased);
+        camera.lookAt(controls.target);
+        camera.fov = THREE.MathUtils.lerp(transition.fromFov, transition.targetFov, eased);
+        camera.updateProjectionMatrix();
+        if (t >= 1) finishTransition();
+        camera.updateMatrixWorld();
+        return;
+      }
+      if (focused) return;
+
+      controls.update();
+      camera.lookAt(controls.target);
+      camera.updateMatrixWorld();
+    }
+
+    function updateAim(event) {
+      if (focused || transition) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+        aim.set(0, 0);
+        return;
+      }
+      aim.set(
+        THREE.MathUtils.clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1, 1),
+        THREE.MathUtils.clamp(1 - ((event.clientY - rect.top) / rect.height) * 2, -1, 1)
+      );
+    }
+
+    window.addEventListener('pointermove', updateAim);
+    renderer.domElement.addEventListener('pointerleave', () => aim.set(0, 0));
+    renderer.domElement.addEventListener('pointerdown', event => {
+      if (event.button !== undefined && event.button !== 0) return;
+      pointerStart = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    });
+    window.addEventListener('pointerup', event => {
+      if (!pointerStart || pointerStart.id !== event.pointerId) return;
+      const start = pointerStart;
+      pointerStart = null;
+      if (focused || transition || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+      camera.updateMatrixWorld(true);
+      scene.updateMatrixWorld(true);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(scene.children, true);
+      for (const intersection of hits) {
+        const hit = intersection.object;
+        let node = hit;
+        while (node && node !== surface.model) node = node.parent;
+        if (node === surface.model || hit === surface.aperture || hit === surface.hitPlane) {
+          beginTransition(true);
+          break;
+        }
+        if (!hit.userData.lightEffect) break;
+      }
+    });
+    const exitToBalcony = () => {
+      if (focused && !transition) beginTransition(false);
+    };
+    exitButton.addEventListener('pointerdown', event => {
+      if (event.button !== undefined && event.button !== 0) return;
+      event.stopPropagation();
+      exitToBalcony();
+    });
+    exitButton.addEventListener('click', event => {
+      event.stopPropagation();
+      exitToBalcony();
+    });
+    const forwardIframeEscape = () => {
+      try {
+        surface.iframe.contentWindow?.addEventListener('keydown', event => {
+          if (event.key !== 'Escape') return;
+          event.preventDefault();
+          event.stopPropagation();
+          exitToBalcony();
+        });
+      } catch { /* same-origin in production; ignore while assets are unavailable */ }
+    };
+    surface.iframe.addEventListener('load', forwardIframeEscape);
+    forwardIframeEscape();
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Escape') exitToBalcony();
+    });
+    return {update};
+  }
+  const laptopInteraction = setupLaptopInteraction(laptopSurface);
+  renderer.domElement.style.cursor = 'default';
+  addEventListener('resize', resize);
+  visualViewport?.addEventListener('resize', resize);
+  new ResizeObserver(resize).observe(document.documentElement);
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const delta = Math.min(clock.getDelta(), .1);
+    mixer.update(delta);
+    festoonWind.update(delta, clock.elapsedTime, reducedMotion.matches);
+    windUniforms.uWindTime.value = reducedMotion.matches ? 0 : clock.elapsedTime;
+    lantern.scene.rotation.z = reducedMotion.matches ? 0 : Math.sin(clock.elapsedTime * .55) * .025;
+    const time = clock.elapsedTime;
+    const flicker = reducedMotion.matches ? 1 : 1
+      + Math.sin(time * 2.3) * .018
+      + Math.sin(time * 5.7 + .8) * .012
+      + Math.sin(time * 11.9 + 2.1) * .006;
+    lanternGlow.intensity = 1.8 * flicker;
+    for (const material of lanternPapers) material.emissiveIntensity = 1.35 * flicker;
+    coffeeSteam.update(reducedMotion.matches ? 0 : time, camera);
+    laptopInteraction.update(delta, performance.now());
+    laptopSurface.updateVisibility();
+    renderer.render(scene, camera);
+    cssRenderer.render(cssScene, camera);
+  });
+  status.hidden = true;
+} catch (error) {
+  status.textContent = 'The balcony could not load. Please reload to try again.';
+  console.error(error);
+}
+</script>
+</html>
