@@ -15,13 +15,111 @@
   body.laptop-focused #sound-toggle { display: none; }
   #sound-toggle { position: fixed; top: 18px; right: 18px; z-index: 3; border: 1px solid #7776; border-radius: 999px; padding: 9px 14px; background: #f5f3efdd; color: #292824; font: 12px system-ui; cursor: pointer; }
   #laptop-exit { position: fixed; top: 18px; left: 18px; z-index: 5; display: none; border: 1px solid #7776; border-radius: 999px; padding: 9px 14px; background: #f5f3efdd; color: #292824; font: 12px system-ui; cursor: pointer; }
+  #loading-transition { position: fixed; inset: 0; z-index: 30; overflow: hidden; background: #000; opacity: 1; transition: opacity .68s ease; }
+    #loading-transition > #loading-galaxy { position: absolute; inset: 0; }
+  #supernova-flash, #supernova-white { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+  #supernova-core { position: absolute; left: 50%; top: 50%; width: 18vmin; height: 18vmin; margin: -9vmin 0 0 -9vmin; border-radius: 50%; pointer-events: none; opacity: 0; transform: scale(.08); background: radial-gradient(circle, #fff 0 18%, #fff8d9 28%, rgba(255,213,132,.86) 42%, rgba(255,255,255,.34) 58%, transparent 72%); box-shadow: 0 0 7vmin 3vmin rgba(255,255,255,.92), 0 0 18vmin 7vmin rgba(255,210,125,.55); }
+  #supernova-flash { background: radial-gradient(circle at 50% 50%, #fff 0 7%, #fff7d6 10%, rgba(255,236,176,.9) 17%, rgba(255,255,255,.42) 31%, transparent 62%); transform: scale(.08); transform-origin: center; }
+  #loading-transition.supernova #supernova-flash { animation: supernova-flash .62s cubic-bezier(.16,.84,.24,1) forwards; }
+  #loading-transition.supernova #supernova-core { animation: supernova-core .7s cubic-bezier(.12,.78,.2,1) forwards; }
+  #supernova-white { background: #fff; }
+  #loading-transition.supernova { pointer-events: none; animation: loading-transition-out .65s ease 1.2s forwards; }
+  #loading-transition.supernova #supernova-white { animation: supernova-whiteout .6s ease .55s forwards; }
+  @keyframes supernova-flash {
+    0% { opacity: 0; transform: scale(.08); filter: blur(0); }
+    16% { opacity: 1; transform: scale(.42); filter: blur(.5px); }
+    58% { opacity: 1; transform: scale(2.4); filter: blur(1.5px); }
+    100% { opacity: 1; transform: scale(4.2); filter: blur(3px); }
+  }
+  @keyframes supernova-core {
+    0% { opacity: 0; transform: scale(.08); }
+    12% { opacity: 1; transform: scale(.42); }
+    42% { opacity: 1; transform: scale(1.65); }
+    100% { opacity: 1; transform: scale(5.4); }
+  }
+  @keyframes supernova-whiteout {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes loading-transition-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #loading-transition.supernova,
+    #loading-transition.supernova #supernova-flash,
+    #loading-transition.supernova #supernova-core,
+    #loading-transition.supernova #supernova-white { animation-duration: .01s; animation-delay: 0s; }
+  }
 </style>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
 </script>
 <button id="sound-toggle" type="button" aria-pressed="false">Sound off</button>
-<canvas aria-label="Balcony with a garden wall and a cat on the railing, viewed from a fixed camera. Select the laptop to interact with it."></canvas>
+<div id="loading-transition" aria-hidden="true"><div id="loading-galaxy"></div><div id="supernova-flash"></div><div id="supernova-core"></div><div id="supernova-white"></div></div>
+<canvas id="balcony-canvas" aria-label="Balcony with a garden wall and a cat on the railing, viewed from a fixed camera. Select the laptop to interact with it."></canvas>
 <div role="status" id="status">Loading balcony…</div>
+<script type="module">
+import { createGalaxy } from './galaxy-transition.js';
+const transition = document.getElementById('loading-transition');
+const galaxyHost = document.getElementById('loading-galaxy');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const galaxy = createGalaxy(galaxyHost, {
+  density: 1.2,
+  glowIntensity: .38,
+  flareIntensity: 1.15,
+  hueShift: 205,
+  saturation: .32,
+  starSpeed: .55,
+  speed: .9,
+  rotationSpeed: .06,
+  twinkleIntensity: .24,
+  layers: 4,
+  transparent: false,
+  backgroundColor: '#000000',
+  mouseRepulsion: true,
+  repulsionStrength: 1.4,
+  clickWarp: true,
+  intro: true,
+  opacity: 1,
+  dpr: .32
+});
+const loadingStarted = performance.now();
+let loadingDone = false;
+let accelerationFrame = 0;
+const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+const accelerate = () => {
+  if (loadingDone) return;
+  const elapsed = (performance.now() - loadingStarted) / 1000;
+  const speed = Math.min(7.5, .9 + Math.pow(elapsed, 1.65) * 1.18);
+  const starSpeed = Math.min(2.4, .55 + elapsed * .2);
+  galaxy.update({ speed, starSpeed });
+  accelerationFrame = requestAnimationFrame(accelerate);
+};
+accelerationFrame = requestAnimationFrame(accelerate);
+window.__balconyLoading = {
+  async finish() {
+    if (loadingDone) return;
+    loadingDone = true;
+    cancelAnimationFrame(accelerationFrame);
+    const elapsed = performance.now() - loadingStarted;
+    const minimum = reduceMotion ? 150 : 1700;
+    if (elapsed < minimum) await wait(minimum - elapsed);
+    window.__holdBalconyRendering?.(reduceMotion ? 150 : 1950);
+    transition.classList.add('supernova');
+    galaxy.freeze();
+    await wait(reduceMotion ? 100 : 1900);
+    galaxy.destroy();
+    transition.remove();
+  },
+  fail() {
+    loadingDone = true;
+    cancelAnimationFrame(accelerationFrame);
+    galaxy.destroy();
+    transition.remove();
+  }
+};
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { findVisibleDisplayFace, findRecessedScreenPanel } from './screen-fit.js';
@@ -422,7 +520,7 @@ function addDoorLight(scene, balcony) {
 
 const status = document.querySelector('#status');
 try {
-  const renderer = new THREE.WebGLRenderer({canvas: document.querySelector('canvas'), antialias: true, alpha: true});
+  const renderer = new THREE.WebGLRenderer({canvas: document.getElementById('balcony-canvas'), antialias: true, alpha: true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
@@ -718,6 +816,16 @@ try {
       if (focused) return;
 
       controls.update();
+      const follow = 1 - Math.exp(-delta * 4.4);
+      current.lerp(aim, follow);
+      if (!reducedMotion.matches) {
+        right.set(1, 0, 0).applyQuaternion(camera.quaternion);
+        up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+        appliedPosition.copy(right).multiplyScalar(-current.x * .085).addScaledVector(up, -current.y * .05);
+        appliedTarget.copy(right).multiplyScalar(current.x * .026).addScaledVector(up, current.y * .014);
+        camera.position.add(appliedPosition);
+        controls.target.add(appliedTarget);
+      }
       camera.lookAt(controls.target);
       camera.updateMatrixWorld();
     }
@@ -745,22 +853,28 @@ try {
       if (!pointerStart || pointerStart.id !== event.pointerId) return;
       const start = pointerStart;
       pointerStart = null;
-      if (focused || transition || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
+      if (transition || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
       camera.updateMatrixWorld(true);
       scene.updateMatrixWorld(true);
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(scene.children, true);
+      let hitLaptop = false;
       for (const intersection of hits) {
         const hit = intersection.object;
         let node = hit;
         while (node && node !== surface.model) node = node.parent;
         if (node === surface.model || hit === surface.aperture || hit === surface.hitPlane) {
-          beginTransition(true);
+          hitLaptop = true;
           break;
         }
         if (!hit.userData.lightEffect) break;
+      }
+      if (focused) {
+        if (!hitLaptop) exitToBalcony();
+      } else if (hitLaptop) {
+        beginTransition(true);
       }
     });
     const exitToBalcony = () => {
@@ -798,7 +912,14 @@ try {
   visualViewport?.addEventListener('resize', resize);
   new ResizeObserver(resize).observe(document.documentElement);
   const clock = new THREE.Clock();
+  let renderedFrames = 0;
+  let revealStarted = false;
+  let holdRenderingUntil = 0;
+  window.__holdBalconyRendering = milliseconds => {
+    holdRenderingUntil = performance.now() + milliseconds;
+  };
   renderer.setAnimationLoop(() => {
+    if (performance.now() < holdRenderingUntil) return;
     const delta = Math.min(clock.getDelta(), .1);
     mixer.update(delta);
     festoonWind.update(delta, clock.elapsedTime, reducedMotion.matches);
@@ -816,10 +937,15 @@ try {
     laptopSurface.updateVisibility();
     renderer.render(scene, camera);
     cssRenderer.render(cssScene, camera);
+    if (!revealStarted && ++renderedFrames >= 3) {
+      revealStarted = true;
+      window.__balconyLoading?.finish();
+    }
   });
   status.hidden = true;
 } catch (error) {
   status.textContent = 'The balcony could not load. Please reload to try again.';
+  window.__balconyLoading?.fail();
   console.error(error);
 }
 </script>
