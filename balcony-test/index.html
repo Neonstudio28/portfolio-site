@@ -23,8 +23,8 @@
   #loading-transition.supernova #supernova-flash { animation: supernova-flash .62s cubic-bezier(.16,.84,.24,1) forwards; }
   #loading-transition.supernova #supernova-core { animation: supernova-core .7s cubic-bezier(.12,.78,.2,1) forwards; }
   #supernova-white { background: #fff; }
-  #loading-transition.supernova { pointer-events: none; animation: loading-transition-out .65s ease 1.2s forwards; }
-  #loading-transition.supernova #supernova-white { animation: supernova-whiteout .6s ease .55s forwards; }
+  #loading-transition.supernova { pointer-events: none; animation: loading-transition-out .65s ease 1.35s forwards; }
+  #loading-transition.supernova #supernova-white { animation: supernova-whiteout .35s ease .45s forwards; }
   @keyframes supernova-flash {
     0% { opacity: 0; transform: scale(.08); filter: blur(0); }
     16% { opacity: 1; transform: scale(.42); filter: blur(.5px); }
@@ -105,10 +105,10 @@ window.__balconyLoading = {
     const elapsed = performance.now() - loadingStarted;
     const minimum = reduceMotion ? 150 : 1700;
     if (elapsed < minimum) await wait(minimum - elapsed);
-    window.__holdBalconyRendering?.(reduceMotion ? 150 : 1950);
+    window.__holdBalconyRendering?.(reduceMotion ? 150 : 2150);
     transition.classList.add('supernova');
     galaxy.freeze();
-    await wait(reduceMotion ? 100 : 1900);
+    await wait(reduceMotion ? 100 : 2100);
     galaxy.destroy();
     transition.remove();
   },
