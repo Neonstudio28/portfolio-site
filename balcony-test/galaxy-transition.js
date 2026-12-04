@@ -581,6 +581,10 @@ export function createGalaxy(container, options = {}) {
       state.boost = Math.min(1.8, state.boost + amount);
       wake();
     },
+    holdWarp(amount) {
+      state.boost = Math.max(state.boost, Math.min(1.8, amount));
+      wake();
+    },
     freeze() {
       cancelAnimationFrame(raf);
       raf = 0;

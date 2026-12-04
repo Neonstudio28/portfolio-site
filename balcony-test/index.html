@@ -12,110 +12,100 @@
   #screen-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
   #screen-layer iframe { width: 100%; height: 100%; border: 0; pointer-events: auto; background: #111; }
   #screen-pixels { position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(90deg, rgba(255,0,0,.92) 0, rgba(255,0,0,.92) 1px, rgba(0,230,16,.92) 1px, rgba(0,230,16,.92) 2px, rgba(16,32,255,.92) 2px, rgba(16,32,255,.92) 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.34) 0, rgba(0,0,0,.34) .45px, transparent .45px, transparent 3px), repeating-linear-gradient(0deg, rgba(0,0,0,.48) 0, rgba(0,0,0,.48) .55px, transparent .55px, transparent 3px); background-blend-mode: multiply, multiply, normal; mix-blend-mode: multiply; opacity: 0; }
-  body.laptop-focused #sound-toggle { display: none; }
-  #sound-toggle { position: fixed; top: 18px; right: 18px; z-index: 3; border: 1px solid #7776; border-radius: 999px; padding: 9px 14px; background: #f5f3efdd; color: #292824; font: 12px system-ui; cursor: pointer; }
   #laptop-exit { position: fixed; top: 18px; left: 18px; z-index: 5; display: none; border: 1px solid #7776; border-radius: 999px; padding: 9px 14px; background: #f5f3efdd; color: #292824; font: 12px system-ui; cursor: pointer; }
-  #loading-transition { position: fixed; inset: 0; z-index: 30; overflow: hidden; background: #000; opacity: 1; transition: opacity .68s ease; }
-    #loading-transition > #loading-galaxy { position: absolute; inset: 0; }
-  #supernova-flash, #supernova-white { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
-  #supernova-core { position: absolute; left: 50%; top: 50%; width: 18vmin; height: 18vmin; margin: -9vmin 0 0 -9vmin; border-radius: 50%; pointer-events: none; opacity: 0; transform: scale(.08); background: radial-gradient(circle, #fff 0 18%, #fff8d9 28%, rgba(255,213,132,.86) 42%, rgba(255,255,255,.34) 58%, transparent 72%); box-shadow: 0 0 7vmin 3vmin rgba(255,255,255,.92), 0 0 18vmin 7vmin rgba(255,210,125,.55); }
-  #supernova-flash { background: radial-gradient(circle at 50% 50%, #fff 0 7%, #fff7d6 10%, rgba(255,236,176,.9) 17%, rgba(255,255,255,.42) 31%, transparent 62%); transform: scale(.08); transform-origin: center; }
-  #loading-transition.supernova #supernova-flash { animation: supernova-flash .62s cubic-bezier(.16,.84,.24,1) forwards; }
-  #loading-transition.supernova #supernova-core { animation: supernova-core .7s cubic-bezier(.12,.78,.2,1) forwards; }
-  #supernova-white { background: #fff; }
-  #loading-transition.supernova { pointer-events: none; animation: loading-transition-out .65s ease 1.35s forwards; }
-  #loading-transition.supernova #supernova-white { animation: supernova-whiteout .35s ease .45s forwards; }
-  @keyframes supernova-flash {
-    0% { opacity: 0; transform: scale(.08); filter: blur(0); }
-    16% { opacity: 1; transform: scale(.42); filter: blur(.5px); }
-    58% { opacity: 1; transform: scale(2.4); filter: blur(1.5px); }
-    100% { opacity: 1; transform: scale(4.2); filter: blur(3px); }
-  }
-  @keyframes supernova-core {
-    0% { opacity: 0; transform: scale(.08); }
-    12% { opacity: 1; transform: scale(.42); }
-    42% { opacity: 1; transform: scale(1.65); }
-    100% { opacity: 1; transform: scale(5.4); }
-  }
-  @keyframes supernova-whiteout {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-  @keyframes loading-transition-out {
-    from { opacity: 1; }
-    to { opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #loading-transition.supernova,
-    #loading-transition.supernova #supernova-flash,
-    #loading-transition.supernova #supernova-core,
-    #loading-transition.supernova #supernova-white { animation-duration: .01s; animation-delay: 0s; }
-  }
+  #loading-transition { position: fixed; inset: 0; z-index: 30; overflow: hidden; background: #000; }
+  #loading-transition > #loading-galaxy { position: absolute; inset: 0; animation: loading-fade-in 1.4s ease both; }
+  @keyframes loading-fade-in { from { opacity: 0; } }
+  #loading-transition.whiteout { background: #fff; pointer-events: none; }
+  #loading-transition.reveal { opacity: 0; transition: opacity 1.9s cubic-bezier(.4,0,.2,1); }
 </style>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
 </script>
-<button id="sound-toggle" type="button" aria-pressed="false">Sound off</button>
-<div id="loading-transition" aria-hidden="true"><div id="loading-galaxy"></div><div id="supernova-flash"></div><div id="supernova-core"></div><div id="supernova-white"></div></div>
+<div id="loading-transition" aria-hidden="true"><div id="loading-galaxy"></div></div>
 <canvas id="balcony-canvas" aria-label="Balcony with a garden wall and a cat on the railing, viewed from a fixed camera. Select the laptop to interact with it."></canvas>
 <div role="status" id="status">Loading balcony…</div>
 <script type="module">
 import { createGalaxy } from './galaxy-transition.js';
+import { createSupernova, APPROACH_SECONDS } from './supernova.js';
 const transition = document.getElementById('loading-transition');
 const galaxyHost = document.getElementById('loading-galaxy');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const galaxy = createGalaxy(galaxyHost, {
-  density: 1.2,
-  glowIntensity: .38,
-  flareIntensity: 1.15,
+  density: 1.15,
+  glowIntensity: .34,
+  flareIntensity: 1.1,
   hueShift: 205,
-  saturation: .32,
-  starSpeed: .55,
-  speed: .9,
-  rotationSpeed: .06,
-  twinkleIntensity: .24,
+  saturation: .3,
+  starSpeed: .5,
+  speed: .8,
+  rotationSpeed: .05,
+  twinkleIntensity: .22,
   layers: 4,
   transparent: false,
   backgroundColor: '#000000',
-  mouseRepulsion: true,
-  repulsionStrength: 1.4,
-  clickWarp: true,
-  intro: true,
+  mouseRepulsion: false,
+  clickWarp: false,
+  intro: false,
+  mouseInteraction: false,
   opacity: 1,
-  dpr: .32
+  dpr: Math.min(devicePixelRatio || 1, 1.25)
 });
+const supernova = reduceMotion ? null : createSupernova(transition);
 const loadingStarted = performance.now();
 let loadingDone = false;
 let accelerationFrame = 0;
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+// Flight speed and star streaking keep building for as long as the scene is loading.
+const cruise = seconds => ({
+  speed: .8 + Math.min(seconds, 9) * .34,
+  warp: Math.min(1.25, .03 * Math.pow(seconds, 2.1))
+});
 const accelerate = () => {
   if (loadingDone) return;
-  const elapsed = (performance.now() - loadingStarted) / 1000;
-  const speed = Math.min(7.5, .9 + Math.pow(elapsed, 1.65) * 1.18);
-  const starSpeed = Math.min(2.4, .55 + elapsed * .2);
-  galaxy.update({ speed, starSpeed });
+  const { speed, warp } = cruise((performance.now() - loadingStarted) / 1000);
+  galaxy.update({ speed });
+  galaxy.holdWarp(warp);
   accelerationFrame = requestAnimationFrame(accelerate);
 };
 accelerationFrame = requestAnimationFrame(accelerate);
+const reveal = async () => {
+  transition.classList.add('whiteout');
+  galaxy.destroy();
+  supernova?.destroy();
+  window.__holdBalconyRendering?.(0);
+  // Let the balcony draw under the white frame before it clears.
+  await wait(reduceMotion ? 0 : 320);
+  await nextFrame();
+  transition.classList.add('reveal');
+  await wait(1950);
+  transition.remove();
+};
 window.__balconyLoading = {
   async finish() {
     if (loadingDone) return;
+    const minimum = reduceMotion ? 0 : 2800;
+    const elapsed = performance.now() - loadingStarted;
+    if (elapsed < minimum) await wait(minimum - elapsed);
     loadingDone = true;
     cancelAnimationFrame(accelerationFrame);
-    const elapsed = performance.now() - loadingStarted;
-    const minimum = reduceMotion ? 150 : 1700;
-    if (elapsed < minimum) await wait(minimum - elapsed);
-    window.__holdBalconyRendering?.(reduceMotion ? 150 : 2150);
-    transition.classList.add('supernova');
-    galaxy.freeze();
-    await wait(reduceMotion ? 100 : 2100);
-    galaxy.destroy();
-    transition.remove();
+    if (!supernova) return reveal();
+    window.__holdBalconyRendering?.(4000);
+    const from = cruise((performance.now() - loadingStarted) / 1000);
+    await supernova.play(seconds => {
+      // Drop out of warp as the star fills the view.
+      const arrival = Math.min(1, seconds / APPROACH_SECONDS);
+      galaxy.update({ speed: from.speed * (1 - .8 * arrival * arrival) });
+      galaxy.holdWarp(from.warp * (1 - arrival));
+    });
+    await reveal();
   },
   fail() {
     loadingDone = true;
     cancelAnimationFrame(accelerationFrame);
     galaxy.destroy();
+    supernova?.destroy();
     transition.remove();
   }
 };
@@ -132,31 +122,26 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 
 function setupBalconySound() {
-  const breeze = new Audio('../balcony_output/audio/breeze.mp3');
-  const chimes = new Audio('../balcony_output/audio/wind_chimes_bells.mp3');
-  breeze.loop = chimes.loop = true;
-  breeze.volume = .12;
-  chimes.volume = .11;
-  breeze.preload = chimes.preload = 'none';
-  const button = document.querySelector('#sound-toggle');
-  let enabled = false;
-  button.addEventListener('click', async () => {
-    if (!enabled) {
-      try {
-        await Promise.all([breeze.play(), chimes.play()]);
-        enabled = true;
-      } catch (error) {
-        breeze.pause(); chimes.pause();
-        button.textContent = 'Tap to enable sound';
-        return;
-      }
-    } else {
-      breeze.pause(); chimes.pause(); enabled = false;
+  const tracks = [
+    Object.assign(new Audio('../balcony_output/audio/breeze.mp3'), { volume: .12 }),
+    Object.assign(new Audio('../balcony_output/audio/wind_chimes_bells.mp3'), { volume: .11 })
+  ];
+  for (const track of tracks) track.loop = true;
+  const gestures = ['pointerdown', 'keydown', 'touchend'];
+  const start = async () => {
+    try {
+      await Promise.all(tracks.map(track => track.play()));
+      for (const gesture of gestures) removeEventListener(gesture, start, true);
+    } catch {
+      // Autoplay is blocked until the visitor interacts; the gesture listeners retry.
     }
-    button.textContent = enabled ? 'Sound on · balcony' : 'Sound off';
-    button.setAttribute('aria-pressed', String(enabled));
+  };
+  for (const gesture of gestures) addEventListener(gesture, start, true);
+  start();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) for (const track of tracks) track.pause();
+    else start();
   });
-  return { breeze, chimes };
 }
 
 function mountCatalinaScreen(root, camera, cssScene, scene) {
@@ -666,7 +651,7 @@ try {
   });
   const festoonWind = setupFestoonWind(THREE, balcony.scene);
   const mixer = new THREE.AnimationMixer(cat.scene);
-  const sound = setupBalconySound();
+  setupBalconySound();
   const clip = THREE.AnimationClip.findByName(cat.animations, 'Grooming') || cat.animations[0];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   if (clip && !reducedMotion.matches) mixer.clipAction(clip).play();
