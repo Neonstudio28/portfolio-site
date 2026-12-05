@@ -26,8 +26,11 @@
   let soundEnabled = localStorage.getItem('harshit-ui-sounds') !== 'off';
   clickSound.preload = 'auto';
   clickSound.volume = .42;
+  // Startup resets (trail, tic-tac-toe, chess) call playSound; stay silent until setup has run.
+  let booting = true;
+  setTimeout(()=>{ booting = false; });
   function playSound(name, volume){
-    if(!soundEnabled) return;
+    if(!soundEnabled || booting) return;
     const a=clickSound.cloneNode();
     a.volume=typeof volume==='number'?volume:clickSound.volume;
     a.play().catch(()=>{});
