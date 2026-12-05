@@ -19,7 +19,12 @@
   #loading-label { position: absolute; z-index: 2; left: 28px; bottom: 24px; color: #e9e3cfb3; font: 500 11px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .22em; text-transform: uppercase; transition: opacity .5s; }
   #loading-label::after { content: "_"; animation: loading-caret .55s steps(1) infinite alternate; }
   @keyframes loading-caret { to { opacity: 0; } }
-  #loading-transition.finishing #loading-label { opacity: 0; }
+  #loading-transition:not(.entered) #loading-label, #loading-transition.finishing #loading-label { opacity: 0; }
+  #loading-enter { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 18px 24px; border: 0; background: #05060ccc; color: #a6f3fa; font: 500 20px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .32em; text-indent: .32em; text-transform: uppercase; text-shadow: 0 0 12px #6fd6f7; cursor: pointer; transition: opacity .4s, color .2s; }
+  #loading-enter::before { content: "[ "; }
+  #loading-enter::after { content: " ]"; }
+  #loading-enter:hover, #loading-enter:focus-visible { color: #fff; outline: none; text-shadow: 0 0 16px #ea6fe0; }
+  #loading-transition.entered #loading-enter { opacity: 0; pointer-events: none; }
   #loading-transition.reveal { opacity: 0; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) {
     #loading-label::after { animation: none; }
@@ -28,7 +33,7 @@
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
 </script>
-<div id="loading-transition" aria-hidden="true"><div id="loading-label">Loading balcony</div></div>
+<div id="loading-transition"><button id="loading-enter" type="button" autofocus>Load</button><div id="loading-label" aria-hidden="true">Loading balcony</div></div>
 <canvas id="balcony-canvas" aria-label="Balcony with a garden wall and a cat on the railing, viewed from a fixed camera. Select the laptop to interact with it."></canvas>
 <div role="status" id="status">Loading balcony…</div>
 <script type="module">
@@ -42,18 +47,60 @@ const remove = () => {
   loader.destroy();
   transition.remove();
 };
+
+// Browsers only allow sound after a click, so the Load button doubles as that click:
+// it unlocks the ambience, which then fades in as the balcony is revealed.
+const tracks = [
+  { audio: new Audio('../balcony_output/audio/breeze.mp3'), volume: .12 },
+  { audio: new Audio('../balcony_output/audio/wind_chimes_bells.mp3'), volume: .11 }
+];
+for (const { audio } of tracks) audio.loop = true;
+let soundUnlocked = Promise.resolve();
+let soundStarted = false;
+const playAll = () => Promise.all(tracks.map(({ audio }) => audio.play().catch(() => {})));
+const fadeInSound = async () => {
+  await soundUnlocked;
+  for (const { audio } of tracks) audio.volume = 0;
+  soundStarted = true;
+  if (!document.hidden) playAll();
+  const started = performance.now();
+  const timer = setInterval(() => {
+    const amount = Math.min(1, (performance.now() - started) / 4000);
+    for (const { audio, volume } of tracks) audio.volume = volume * amount * amount;
+    if (amount === 1) clearInterval(timer);
+  }, 50);
+};
+document.addEventListener('visibilitychange', () => {
+  if (!soundStarted) return;
+  if (document.hidden) for (const { audio } of tracks) audio.pause();
+  else playAll();
+});
+const entered = new Promise(resolve => {
+  document.getElementById('loading-enter').addEventListener('click', event => {
+    event.currentTarget.disabled = true;
+    transition.classList.add('entered');
+    soundUnlocked = Promise.all(tracks.map(({ audio }) => {
+      audio.muted = true;
+      return audio.play().then(() => audio.pause(), () => {}).then(() => { audio.muted = false; });
+    }));
+    resolve();
+  }, { once: true });
+});
+
 window.__balconyLoading = {
   progress: value => loader.progress(value),
   async finish() {
     if (loadingDone) return;
     loadingDone = true;
     loader.progress(1);
+    await entered;
     const elapsed = performance.now() - loadingStarted;
     if (elapsed < 1400) await wait(1400 - elapsed);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       transition.classList.add('finishing');
       if (await loader.whiteout(4000)) transition.classList.add('white');
     }
+    fadeInSound();
     transition.classList.add('reveal');
     await wait(1900);
     remove();
@@ -74,29 +121,6 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
-
-function setupBalconySound() {
-  const tracks = [
-    Object.assign(new Audio('../balcony_output/audio/breeze.mp3'), { volume: .12 }),
-    Object.assign(new Audio('../balcony_output/audio/wind_chimes_bells.mp3'), { volume: .11 })
-  ];
-  for (const track of tracks) track.loop = true;
-  const gestures = ['pointerdown', 'keydown', 'touchend'];
-  const start = async () => {
-    try {
-      await Promise.all(tracks.map(track => track.play()));
-      for (const gesture of gestures) removeEventListener(gesture, start, true);
-    } catch {
-      // Autoplay is blocked until the visitor interacts; the gesture listeners retry.
-    }
-  };
-  for (const gesture of gestures) addEventListener(gesture, start, true);
-  start();
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) for (const track of tracks) track.pause();
-    else start();
-  });
-}
 
 function mountCatalinaScreen(root, camera, cssScene, scene) {
   const display = root.getObjectByName('Laptop_Mesh_1');
@@ -609,7 +633,6 @@ try {
   });
   const festoonWind = setupFestoonWind(THREE, balcony.scene);
   const mixer = new THREE.AnimationMixer(cat.scene);
-  setupBalconySound();
   const clip = THREE.AnimationClip.findByName(cat.animations, 'Grooming') || cat.animations[0];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   if (clip && !reducedMotion.matches) mixer.clipAction(clip).play();
