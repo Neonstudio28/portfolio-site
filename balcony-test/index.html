@@ -849,6 +849,8 @@ try {
   const clock = new THREE.Clock();
   let renderedFrames = 0;
   let revealStarted = false;
+  // Compile shaders off the main thread where the browser supports it, so the loading cover keeps animating.
+  await renderer.compileAsync(scene, camera);
   renderer.setAnimationLoop(() => {
     const delta = Math.min(clock.getDelta(), .1);
     mixer.update(delta);
