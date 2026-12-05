@@ -13,17 +13,15 @@
   #screen-layer iframe { width: 100%; height: 100%; border: 0; pointer-events: auto; background: #111; }
   #screen-pixels { position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(90deg, rgba(255,0,0,.92) 0, rgba(255,0,0,.92) 1px, rgba(0,230,16,.92) 1px, rgba(0,230,16,.92) 2px, rgba(16,32,255,.92) 2px, rgba(16,32,255,.92) 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.34) 0, rgba(0,0,0,.34) .45px, transparent .45px, transparent 3px), repeating-linear-gradient(0deg, rgba(0,0,0,.48) 0, rgba(0,0,0,.48) .55px, transparent .55px, transparent 3px); background-blend-mode: multiply, multiply, normal; mix-blend-mode: multiply; opacity: 0; }
   #laptop-exit { position: fixed; top: 18px; left: 18px; z-index: 5; display: none; border: 1px solid #7776; border-radius: 999px; padding: 9px 14px; background: #f5f3efdd; color: #292824; font: 12px system-ui; cursor: pointer; }
-  #loading-transition { position: fixed; inset: 0; z-index: 30; overflow: hidden; background: #0a0d14; transition: opacity 1.8s cubic-bezier(.4,0,.2,1); }
-  #loading-transition::before { content: ""; position: absolute; inset: -4%; background: url(loading-still.jpg) center / cover; filter: blur(14px); }
-  #loading-transition::after { content: ""; position: absolute; inset: 0; background: radial-gradient(130% 100% at 50% 45%, transparent 40%, #03050bb3); }
-  #loading-transition .ascii-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; animation: ascii-arrive 1.6s ease-out calc(var(--i) * .9s + .2s) forwards, ascii-shimmer 2.1s ease-in-out calc(var(--i) * .7s + 1.8s) infinite alternate; }
-  @keyframes ascii-arrive { to { opacity: 1; } }
-  @keyframes ascii-shimmer { from { opacity: 1; } to { opacity: .12; } }
-  #loading-label { position: absolute; z-index: 2; left: 28px; bottom: 24px; color: #e9e3cfb3; font: 500 11px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .22em; text-transform: uppercase; }
-  #loading-label::after { content: "_"; animation: ascii-shimmer .55s steps(1) infinite alternate; }
+  #loading-transition { position: fixed; inset: 0; z-index: 30; overflow: hidden; background: #05060c; transition: opacity 1.8s cubic-bezier(.4,0,.2,1); }
+  #loading-transition.white { background: #fff; }
+  #loading-transition .neon-glyphs { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #loading-label { position: absolute; z-index: 2; left: 28px; bottom: 24px; color: #e9e3cfb3; font: 500 11px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .22em; text-transform: uppercase; transition: opacity .5s; }
+  #loading-label::after { content: "_"; animation: loading-caret .55s steps(1) infinite alternate; }
+  @keyframes loading-caret { to { opacity: 0; } }
+  #loading-transition.finishing #loading-label { opacity: 0; }
   #loading-transition.reveal { opacity: 0; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) {
-    #loading-transition .ascii-layer { animation: none; opacity: .8; }
     #loading-label::after { animation: none; }
   }
 </style>
@@ -34,9 +32,9 @@
 <canvas id="balcony-canvas" aria-label="Balcony with a garden wall and a cat on the railing, viewed from a fixed camera. Select the laptop to interact with it."></canvas>
 <div role="status" id="status">Loading balcony…</div>
 <script type="module">
-import { createAsciiLoader } from './ascii-loader.js';
+import { createNeonLoader } from './neon-loader.js';
 const transition = document.getElementById('loading-transition');
-const loader = createAsciiLoader(transition, 'loading-still.jpg');
+const loader = createNeonLoader(transition);
 const loadingStarted = performance.now();
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 let loadingDone = false;
@@ -45,11 +43,17 @@ const remove = () => {
   transition.remove();
 };
 window.__balconyLoading = {
+  progress: value => loader.progress(value),
   async finish() {
     if (loadingDone) return;
     loadingDone = true;
+    loader.progress(1);
     const elapsed = performance.now() - loadingStarted;
     if (elapsed < 1400) await wait(1400 - elapsed);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      transition.classList.add('finishing');
+      if (await loader.whiteout(4000)) transition.classList.add('white');
+    }
     transition.classList.add('reveal');
     await wait(1900);
     remove();
@@ -503,9 +507,11 @@ try {
 
   const draco = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
   const loader = new GLTFLoader().setDRACOLoader(draco).setPath('../balcony_output/');
+  const report = value => window.__balconyLoading?.progress(value);
+  let modelsLoaded = 0;
   const [balcony, plants, cat, lantern] = await Promise.all([
     'cozy_tokyo_balcony_sitting_cat_web.glb', 'plants/balcony_plants.glb', 'animated_cat_sitting_on_rail.glb', 'lantern/japanese_paper_lantern_placed.glb'
-  ].map(path => loader.loadAsync(path)));
+  ].map(path => loader.loadAsync(path).then(model => (report(++modelsLoaded * .125), model))));
   const wall = balcony.scene.getObjectByName('Apartment_wall');
   const deck = balcony.scene.getObjectByName('Cedar_decking_00');
   balcony.scene.updateMatrixWorld(true);
@@ -516,6 +522,7 @@ try {
   const [map, normalMap, roughnessMap] = await Promise.all(
     ['Diffuse', 'nor_gl', 'Rough'].map(channel => textures.loadAsync(channel + '.jpg'))
   );
+  report(.6);
   map.colorSpace = THREE.SRGBColorSpace;
   for (const texture of [map, normalMap, roughnessMap]) {
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
@@ -566,6 +573,7 @@ try {
     material.envMapIntensity = .42;
   }
   await addBalconyDecor(scene, balcony.scene, plants.scene, renderer);
+  report(.8);
   plants.scene.traverse(node => { if (node.isMesh) setupPlantFoliageWind(node); });
   addDoorLight(scene, balcony.scene);
   const coffeeSteam = addCoffeeSteam(scene, balcony.scene);
@@ -851,6 +859,7 @@ try {
   let revealStarted = false;
   // Compile shaders off the main thread where the browser supports it, so the loading cover keeps animating.
   await renderer.compileAsync(scene, camera);
+  report(.95);
   renderer.setAnimationLoop(() => {
     const delta = Math.min(clock.getDelta(), .1);
     mixer.update(delta);
