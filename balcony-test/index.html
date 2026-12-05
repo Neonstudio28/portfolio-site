@@ -49,20 +49,16 @@ const remove = () => {
 };
 
 // Browsers only allow sound after a click, so the Load button doubles as that click:
-// it unlocks the ambience, which then fades in as the balcony is revealed.
+// it starts the ambience muted, and the reveal unmutes it and fades it in.
 const tracks = [
   { audio: new Audio('../balcony_output/audio/breeze.mp3'), volume: .12 },
   { audio: new Audio('../balcony_output/audio/wind_chimes_bells.mp3'), volume: .11 }
 ];
-for (const { audio } of tracks) audio.loop = true;
-let soundUnlocked = Promise.resolve();
-let soundStarted = false;
+for (const { audio } of tracks) Object.assign(audio, { loop: true, muted: true });
+let soundUnlocked = false;
 const playAll = () => Promise.all(tracks.map(({ audio }) => audio.play().catch(() => {})));
-const fadeInSound = async () => {
-  await soundUnlocked;
-  for (const { audio } of tracks) audio.volume = 0;
-  soundStarted = true;
-  if (!document.hidden) playAll();
+const fadeInSound = () => {
+  for (const { audio } of tracks) Object.assign(audio, { volume: 0, muted: false });
   const started = performance.now();
   const timer = setInterval(() => {
     const amount = Math.min(1, (performance.now() - started) / 4000);
@@ -71,7 +67,7 @@ const fadeInSound = async () => {
   }, 50);
 };
 document.addEventListener('visibilitychange', () => {
-  if (!soundStarted) return;
+  if (!soundUnlocked) return;
   if (document.hidden) for (const { audio } of tracks) audio.pause();
   else playAll();
 });
@@ -79,10 +75,8 @@ const entered = new Promise(resolve => {
   document.getElementById('loading-enter').addEventListener('click', event => {
     event.currentTarget.disabled = true;
     transition.classList.add('entered');
-    soundUnlocked = Promise.all(tracks.map(({ audio }) => {
-      audio.muted = true;
-      return audio.play().then(() => audio.pause(), () => {}).then(() => { audio.muted = false; });
-    }));
+    soundUnlocked = true;
+    playAll();
     resolve();
   }, { once: true });
 });
