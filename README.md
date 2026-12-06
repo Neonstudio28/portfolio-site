@@ -9,6 +9,8 @@ python -m http.server 4174 --bind 127.0.0.1
 ```
 
 - Flagship: http://127.0.0.1:4174/yokocho/
+- Rain Console instrument: http://127.0.0.1:4174/rain-console/
+- Catalina desktop portfolio: http://127.0.0.1:4174/catalina/
 - Earlier balcony experiment: http://127.0.0.1:4174/balcony-test/
 
 No build step is required; Three.js modules are vendored for deterministic static deployment.

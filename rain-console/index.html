@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070d">
+  <meta name="description" content="Rain Console — a generative browser instrument for neon rainscapes, sequenced percussion, spatial noise and live recording.">
+  <title>Rain Console — Generative Nocturne Instrument</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="console-shell">
+    <header class="topline">
+      <a class="brand" href="/">Neon Studio28</a>
+      <nav><a href="/yokocho/">Yokocho</a><a href="/catalina/">Catalina</a><a href="https://github.com/Neonstudio28/portfolio-site">Source</a></nav>
+    </header>
+
+    <section class="hero-row">
+      <div>
+        <div class="kicker">Generative instrument / WebAudio</div>
+        <h1>Rain Console <span>雨音</span></h1>
+        <p>A browser-native nocturne machine: procedural rain, synth pads, sequencer percussion, city events, performance filtering and one-click recording.</p>
+      </div>
+      <div class="transport-card" aria-label="Transport controls">
+        <button id="power" class="power" type="button" aria-pressed="false"><i></i>Power</button>
+        <div class="readout"><span>tempo</span><b id="bpm-readout">84</b></div>
+        <div class="readout"><span>state</span><b id="state-readout">standby</b></div>
+      </div>
+    </section>
+
+    <section class="machine" aria-label="Rain Console instrument">
+      <div class="screen-bay">
+        <div class="screen-label"><span>rain scope</span><span id="clock-readout">00:00</span></div>
+        <canvas id="scope" width="1080" height="420" aria-label="Live audio spectrum and rain visualization"></canvas>
+      </div>
+
+      <div class="control-deck">
+        <section class="module xy-module" aria-labelledby="xy-title">
+          <h2 id="xy-title">City / rain balance</h2>
+          <div id="xy-pad" class="xy-pad" role="slider" aria-label="Performance pad: horizontal controls synth brightness, vertical controls rain intensity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0"><i></i></div>
+          <div class="axis-labels"><span>dark pad</span><span>bright pad</span></div>
+        </section>
+
+        <section class="module sliders" aria-labelledby="mix-title">
+          <h2 id="mix-title">Mix</h2>
+          <label>Tempo <input id="bpm" type="range" min="64" max="118" value="84"><b>84</b></label>
+          <label>Swing <input id="swing" type="range" min="0" max="70" value="18"><b>18</b></label>
+          <label>Density <input id="density" type="range" min="0" max="100" value="54"><b>54</b></label>
+          <label>Rain <input id="rain" type="range" min="0" max="100" value="68"><b>68</b></label>
+        </section>
+
+        <section class="module actions" aria-labelledby="actions-title">
+          <h2 id="actions-title">Perform</h2>
+          <div class="preset-row">
+            <button data-preset="drizzle" type="button">Drizzle</button>
+            <button data-preset="midnight" type="button">Midnight</button>
+            <button data-preset="storm" type="button">Storm</button>
+          </div>
+          <div class="trigger-row">
+            <button data-trigger="kick" type="button">Kick <kbd>Z</kbd></button>
+            <button data-trigger="snare" type="button">Snare <kbd>X</kbd></button>
+            <button data-trigger="hat" type="button">Hat <kbd>C</kbd></button>
+            <button data-trigger="pluck" type="button">Pluck <kbd>V</kbd></button>
+          </div>
+          <button id="record" class="record" type="button">Record take</button>
+          <a id="download" class="download" hidden>Download take</a>
+        </section>
+      </div>
+
+      <section class="sequencer-wrap" aria-labelledby="seq-title">
+        <div class="seq-head">
+          <h2 id="seq-title">16-step rain rhythm</h2>
+          <p>Click steps or use Z X C V for live hits. Swing affects odd steps; density controls generative melody.</p>
+        </div>
+        <div id="sequencer" class="sequencer" role="grid" aria-label="Four track sixteen step sequencer"></div>
+      </section>
+    </section>
+
+    <section class="notes">
+      <article><h3>Visible state</h3><p>The interface follows classic drum-machine ergonomics: every step is visible, the playhead walks the matrix, controls are color-linked, and the oscilloscope doubles as system feedback.</p></article>
+      <article><h3>Procedural audio</h3><p>No samples are loaded. Rain is filtered noise in three bands; drums, bass, plucks, thunder and the passing train are synthesized and routed through generated convolution reverb.</p></article>
+      <article><h3>Take export</h3><p>The master bus can be recorded locally to WebM while performing. Nothing leaves the browser; pattern and mix state persist in local storage.</p></article>
+    </section>
+  </main>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

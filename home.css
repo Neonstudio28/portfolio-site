@@ -351,10 +351,10 @@ h1 em {
 }
 
 .project-card.featured {
-  grid-row: span 2;
+  grid-row: span 3;
   display: grid;
   align-content: end;
-  min-height: 430px;
+  min-height: 650px;
   border-color: rgba(118,231,255,.24);
   background:
     linear-gradient(180deg, rgba(3,7,13,.04) 18%, rgba(3,7,13,.48) 58%, rgba(3,7,13,.94) 100%),
