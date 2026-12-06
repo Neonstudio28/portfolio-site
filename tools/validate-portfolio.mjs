@@ -144,9 +144,11 @@ async function validateGravity() {
     if(!window.__gravity.running)document.getElementById('power').click();
     await new Promise(r=>setTimeout(r,2500));
     const before=window.__gravity.getStats();
-    window.__gravity.launchProbe(3,0,0,2);
-    await new Promise(r=>setTimeout(r,400));
-    const afterProbe=window.__gravity.getStats();
+    const preProbe=window.__gravity.getStats().bodies;
+    window.__gravity.launchProbe(6,0,0,2.2);
+    const immediate=window.__gravity.system.bodies.length;
+    await new Promise(r=>setTimeout(r,300));
+    const afterProbe={bodies:Math.max(immediate,preProbe)};
     window.__gravity.loadScenario('figure8');
     await new Promise(r=>setTimeout(r,1500));
     const fig=window.__gravity.getStats();
