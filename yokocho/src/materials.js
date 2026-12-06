@@ -124,11 +124,8 @@ export function createMaterials() {
     color: '#a9d7e6',
     roughness: 0.08,
     metalness: 0,
-    transmission: 0.24,
     transparent: true,
     opacity: 0.34,
-    ior: 1.42,
-    thickness: 0.04,
     envMapIntensity: 1.8
   });
   const warmGlass = new THREE.MeshPhysicalMaterial({
