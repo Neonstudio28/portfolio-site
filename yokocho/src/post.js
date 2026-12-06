@@ -20,7 +20,7 @@ export function createPostPipeline(renderer, scene, camera) {
       time: { value: 0 },
       lightning: { value: 0 },
       aberration: { value: 0.0011 },
-      grain: { value: 0.018 },
+      grain: { value: 0.009 },
       vignette: { value: 0.34 }
     },
     vertexShader: `
@@ -56,7 +56,7 @@ export function createPostPipeline(renderer, scene, camera) {
         color *= vec3(0.91, 0.98, 1.08);
         color += vec3(0.025, 0.04, 0.065) * lightning;
 
-        float scan = sin(vUv.y * 900.0) * 0.0018;
+        float scan = sin(vUv.y * 900.0) * 0.0008;
         float noise = (random(vUv * vec2(1920.0, 1080.0) + fract(time) * 43.0) - 0.5) * grain;
         color += noise + scan;
         float vig = smoothstep(0.92, 0.28, dist);

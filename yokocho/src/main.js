@@ -103,8 +103,11 @@ async function start() {
   const rig = new CameraRig(camera, canvas, city.collision, city.landmarks);
   const cameraPreset = new URLSearchParams(location.search).get('cam');
   if (cameraPreset && city.landmarks[cameraPreset]) {
-    rig.position.copy(city.landmarks[cameraPreset]);
     rig.setMode('explore');
+    rig.position.copy(city.landmarks[cameraPreset]);
+    rig.velocity.set(0, 0, 0);
+    rig.yaw = { crossing: Math.PI, ramen: -0.48, lanterns: 0.1 }[cameraPreset] ?? 0;
+    rig.pitch = -0.02;
   }
   const ui = new YokochoUI({ rig, audio });
   const post = createPostPipeline(renderer, scene, camera);

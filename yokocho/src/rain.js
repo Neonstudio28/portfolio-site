@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mulberry32, range } from './utils.js';
 
 export class RainSystem {
-  constructor(materials, { maxDrops = 2600, maxSplashes = 360 } = {}) {
+  constructor(materials, { maxDrops = 3800, maxSplashes = 360 } = {}) {
     this.materials = materials;
     this.group = new THREE.Group();
     this.group.name = 'GPU rain and splash field';
@@ -115,7 +115,7 @@ function createDropMaterial(sharedUniforms) {
 
 function createSplashGeometry(count, seed) {
   const random = mulberry32(seed);
-  const base = new THREE.PlaneGeometry(0.42, 0.42, 1, 1);
+  const base = new THREE.PlaneGeometry(0.24, 0.24, 1, 1);
   base.rotateX(-Math.PI / 2);
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.index = base.index;
@@ -156,7 +156,7 @@ function createSplashMaterial(sharedUniforms) {
         float phase = fract(time * rate + splashData.x);
         vPhase = phase;
         vLife = rainIntensity;
-        vec3 p = position * (0.35 + phase * 1.75);
+        vec3 p = position * (0.42 + phase * 0.88);
         vec3 world = offset + p;
         gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
       }
@@ -169,7 +169,7 @@ function createSplashMaterial(sharedUniforms) {
         vec2 c = vUv - 0.5;
         float d = length(c) * 2.0;
         float ring = smoothstep(0.12, 0.0, abs(d - (0.28 + vPhase * 0.56)));
-        float alpha = ring * (1.0 - vPhase) * 0.11 * vLife;
+        float alpha = ring * (1.0 - vPhase) * 0.075 * vLife;
         gl_FragColor = vec4(vec3(0.42, 0.69, 0.84), alpha);
       }
     `

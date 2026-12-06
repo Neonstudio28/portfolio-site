@@ -48,7 +48,9 @@ export function createMaterials() {
     metalness: 0.02,
     map: concreteNoise,
     bumpMap: concreteNoise,
-    bumpScale: 0.018
+    bumpScale: 0.018,
+    emissive: '#07111b',
+    emissiveIntensity: 0.12
   });
 
   const facadeDark = facade.clone();
@@ -91,6 +93,9 @@ export function createMaterials() {
   const windowLitCool = new THREE.MeshBasicMaterial({ map: windowTextureCool });
   const windowDark = new THREE.MeshStandardMaterial({ color: '#111820', roughness: 0.28, metalness: 0.12 });
 
+  const indicatorGreen = new THREE.MeshBasicMaterial({ color: '#78ffb4' });
+  const indicatorAmber = new THREE.MeshBasicMaterial({ color: '#ffbd66' });
+  const lampWarm = new THREE.MeshBasicMaterial({ color: '#ffbd66' });
   const blackMetal = new THREE.MeshStandardMaterial({ color: '#101419', roughness: 0.45, metalness: 0.65 });
   const paintedMetal = new THREE.MeshStandardMaterial({ color: '#273344', roughness: 0.36, metalness: 0.48 });
   const rust = new THREE.MeshStandardMaterial({ color: '#593b2c', roughness: 0.88, metalness: 0.18 });
@@ -112,11 +117,11 @@ export function createMaterials() {
     envMapIntensity: 1.8
   });
   const warmGlass = new THREE.MeshPhysicalMaterial({
-    color: '#ffbe72',
+    color: '#c98250',
     roughness: 0.18,
     metalness: 0,
     transparent: true,
-    opacity: 0.46,
+    opacity: 0.3,
     emissive: '#ff7a28',
     emissiveIntensity: 0.34
   });
@@ -155,9 +160,9 @@ export function createMaterials() {
         reflected = mix(reflected, amber, 0.24 + 0.18 * sin(vWorld.z * 0.3));
         float streak = pow(max(0.0, 1.0 - abs(centered.x * 2.4)), 2.1);
         vec3 base = vec3(0.018, 0.035, 0.055);
-        vec3 color = base + reflected * (0.24 + streak * 0.62) * (0.72 + ripple * 0.28);
-        color += vec3(0.2, 0.34, 0.42) * pow(ripple, 8.0) * 0.24;
-        float alpha = edge * (0.54 + 0.28 * ripple) * rainIntensity;
+        vec3 color = base + reflected * (0.13 + streak * 0.38) * (0.72 + ripple * 0.22);
+        color += vec3(0.12, 0.2, 0.25) * pow(ripple, 9.0) * 0.08;
+        float alpha = edge * (0.38 + 0.13 * ripple) * rainIntensity;
         gl_FragColor = vec4(color, alpha);
       }
     `
@@ -194,7 +199,7 @@ export function createMaterials() {
         float d = length(c);
         float plume = smoothstep(0.52, 0.05, d);
         float holes = sin((vUv.x + vSeed) * 16.0 + time * 0.6) * sin((vUv.y - vSeed) * 13.0 - time * 0.4);
-        float alpha = plume * (0.075 + holes * 0.022);
+        float alpha = plume * (0.038 + holes * 0.012);
         gl_FragColor = vec4(vec3(0.42, 0.62, 0.72), alpha);
       }
     `
@@ -229,6 +234,9 @@ export function createMaterials() {
     windowLitWarm,
     windowLitCool,
     windowDark,
+    indicatorGreen,
+    indicatorAmber,
+    lampWarm,
     blackMetal,
     paintedMetal,
     rust,

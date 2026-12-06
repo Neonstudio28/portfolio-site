@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { emissiveSignMaterial } from './materials.js';
 import { createSignTexture } from './signs.js';
-import { createRoundedRectShape, irregularDiscGeometry, range, pick } from './utils.js';
+import { createRoundedRectShape, irregularDiscGeometry, range, pick , canvasTexture } from './utils.js';
 
 const boxCache = new Map();
 const roundedCache = new Map();
@@ -116,16 +117,43 @@ export function createFacadeSign(definition, materials, {
   return group;
 }
 
+let lanternTexture;
+function getLanternTexture() {
+  if (!lanternTexture) {
+    lanternTexture = canvasTexture(128, 128, (ctx, w, h) => {
+      const gradient = ctx.createLinearGradient(0, 0, 0, h);
+      gradient.addColorStop(0, '#ffe0a8');
+      gradient.addColorStop(0.45, '#ffffff');
+      gradient.addColorStop(1, '#d66a36');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(92,28,16,.42)';
+      ctx.lineWidth = 2;
+      for (let y = 9; y < h; y += 13) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(80,12,14,.72)';
+      ctx.font = '700 34px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('酒', w / 2, h * 0.58);
+    });
+  }
+  return lanternTexture;
+}
+
 export function createLantern(materials, color = '#ff6a42', radius = 0.16, height = 0.34) {
   const group = new THREE.Group();
   const paper = new THREE.MeshBasicMaterial({
     color,
+    map: getLanternTexture(),
     transparent: true,
     opacity: 0.96
   });
-  const body = cylinder(radius * 0.82, radius * 0.82, height, paper, [0, 0, 0], [0, 0, 0], 16);
-  body.scale.x = 0.82;
-  body.scale.z = 0.82;
+  const body = new THREE.Mesh(new THREE.SphereGeometry(radius, 18, 12), paper);
+  body.scale.y = height / (radius * 2);
   const top = cylinder(radius * 0.58, radius * 0.68, height * 0.12, materials.blackMetal, [0, height * 0.56, 0], [0, 0, 0], 12);
   const bottom = cylinder(radius * 0.68, radius * 0.58, height * 0.12, materials.blackMetal, [0, -height * 0.56, 0], [0, 0, 0], 12);
   const cord = cylinder(0.009, 0.009, height * 0.7, materials.blackMetal, [0, height * 1.0, 0], [0, 0, 0], 6);
@@ -133,7 +161,7 @@ export function createLantern(materials, color = '#ff6a42', radius = 0.16, heigh
   glow.material.color.set(color);
   glow.material.opacity = 0.23;
   glow.scale.set(radius * 4.5, radius * 4.5, 1);
-  group.add(body, top, bottom, cord, glow);
+  group.add(body, top, bottom, cord);
   group.userData.lantern = { material: paper, sprite: glow.material, base: 0.85, seed: Math.random() * 10 };
   return group;
 }
@@ -153,7 +181,19 @@ export function createVendingMachine(materials, variant = 0) {
     }
   }
   const panel = box(0.62, 0.28, 0.02, materials.blackMetal, [0, 0.53, frontZ + 0.005], [0, 0, 0], false, false);
-  const light = box(0.72, 0.12, 0.025, new THREE.MeshBasicMaterial({ color: variant % 2 ? '#ffb8b0' : '#b7edff' }), [0, 1.78, frontZ + 0.004], [0, 0, 0], false, false);
+  const brandTexture = canvasTexture(256, 48, (ctx, w, h) => {
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, variant % 2 ? '#ff9d96' : '#aeeeff');
+    grad.addColorStop(1, variant % 2 ? '#ffe5dc' : '#e5fbff');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = variant % 2 ? '#9f1e2e' : '#13557a';
+    ctx.font = '700 24px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(variant % 2 ? 'HOT DRINK' : 'DRINK 24H', w / 2, h / 2 + 1);
+  });
+  const light = box(0.72, 0.12, 0.025, new THREE.MeshBasicMaterial({ map: brandTexture }), [0, 1.78, frontZ + 0.004], [0, 0, 0], false, false);
   const glow = new THREE.Sprite(materials.glow.clone());
   glow.material.color.set(variant % 2 ? '#ff7e70' : '#76e7ff');
   glow.material.opacity = 0.12;
@@ -175,7 +215,8 @@ export function createACUnit(materials, scale = 1) {
     grill.add(slat);
   }
   group.add(body, fan, hub, grill);
-  group.userData.fan = fan;
+  fan.userData.dynamic = true;
+  fan.userData.acFan = true;
   return group;
 }
 
@@ -274,19 +315,22 @@ export function createPuddle(materials, x, z, radius, seed) {
 }
 
 export function createSteamVent(materials, count = 8) {
-  const group = new THREE.Group();
-  const geometry = new THREE.PlaneGeometry(1.1, 1.1, 1, 1);
+  const geometry = new THREE.PlaneGeometry(0.72, 0.72, 1, 1);
+  const pieces = [];
   for (let i = 0; i < count; i++) {
     const geom = geometry.clone();
     const seeds = new Float32Array(geom.attributes.position.count).fill(i / count);
     geom.setAttribute('seed', new THREE.BufferAttribute(seeds, 1));
-    const plane = new THREE.Mesh(geom, materials.steam);
-    plane.position.y = 0.35 + i * 0.08;
-    plane.rotation.y = (i / count) * Math.PI;
-    plane.renderOrder = 4;
-    group.add(plane);
+    const matrix = new THREE.Matrix4()
+      .makeRotationY((i / count) * Math.PI)
+      .setPosition(0, 0.35 + i * 0.08, 0);
+    geom.applyMatrix4(matrix);
+    pieces.push(geom);
   }
-  return group;
+  const merged = mergeGeometries(pieces, false);
+  const plane = new THREE.Mesh(merged, materials.steam);
+  plane.renderOrder = 4;
+  return plane;
 }
 
 export function createPerson(materials, coatColor = '#252a35') {

@@ -38,8 +38,8 @@ export function buildYokocho(materials) {
   };
   const landmarks = {
     entrance: new THREE.Vector3(0, 2.05, 34),
-    ramen: new THREE.Vector3(-1.2, 1.9, 8),
-    lanterns: new THREE.Vector3(0.9, 2.2, -12),
+    ramen: new THREE.Vector3(0.85, 1.9, 13.2),
+    lanterns: new THREE.Vector3(-0.45, 2.2, -8.5),
     crossing: new THREE.Vector3(0, 2.3, -55)
   };
 
@@ -49,6 +49,11 @@ export function buildYokocho(materials) {
   createStreetLife(root, materials, random, animated);
   createDistantCity(root, materials, random, animated);
   createWeatherDetails(root, materials, random);
+  const fans = [];
+  root.traverse((object) => { if (object.userData.acFan) fans.push(object); });
+  animated.push((time) => {
+    for (const fan of fans) fan.rotation.z = time * 8.5;
+  });
   collectFlickers(root);
   return { root, animated, collision, landmarks };
 }
@@ -105,6 +110,49 @@ function createGround(root, materials, random) {
   puddlePositions.forEach(([x, z, radius], index) => root.add(createPuddle(materials, x, z, radius, index + 3)));
 }
 
+const reflectionTexture = (() => {
+  let texture;
+  return () => {
+    if (!texture) {
+      texture = canvasTexture(96, 384, (ctx, w, h) => {
+        ctx.clearRect(0, 0, w, h);
+        const randomTexture = mulberry32(441);
+        for (let x = 0; x < w; x++) {
+          const center = 1 - Math.abs(x / w - 0.5) * 2;
+          for (let y = 0; y < h; y++) {
+            const vertical = Math.sin((y / h) * Math.PI);
+            const broken = randomTexture() > 0.24 ? 1 : 0.22;
+            const alpha = Math.max(0, center ** 1.7 * vertical ** 0.72 * broken * 190);
+            ctx.fillStyle = `rgba(255,255,255,${alpha / 255})`;
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+      });
+    }
+    return texture;
+  };
+})();
+const reflectionMaterials = new Map();
+function addNeonReflection(root, random, side, z, color) {
+  if (!reflectionMaterials.has(color)) {
+    reflectionMaterials.set(color, new THREE.MeshBasicMaterial({
+      color,
+      map: reflectionTexture(),
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    }));
+  }
+  const length = range(random, 2.6, 4.8);
+  const reflection = new THREE.Mesh(new THREE.PlaneGeometry(range(random, 0.34, 0.58), length), reflectionMaterials.get(color));
+  reflection.rotation.x = -Math.PI / 2;
+  reflection.rotation.z = range(random, -0.08, 0.08);
+  reflection.position.set(side * range(random, 2.18, 2.7), 0.052, z + range(random, -0.35, 0.35));
+  reflection.renderOrder = 3;
+  root.add(reflection);
+}
+
 function createBuildings(root, materials, random, collision) {
   const facadeMats = [materials.facade, materials.facadeDark, materials.facadeWarm, materials.facadeTile];
   const signOrder = ['ramen', 'izakaya', 'karaoke', 'luna', 'bar', 'tachinomi', 'pharmacy', 'soba', 'coin', 'game', 'coffee', 'hotel', 'tofu', 'yokocho'];
@@ -140,6 +188,7 @@ function createBuildings(root, materials, random, collision) {
           intensity: range(random, 1.1, 1.8)
         });
         root.add(sign);
+        addNeonReflection(root, random, side, sign.position.z, definition.accent);
       }
 
       if (bayIndex % 3 !== 1) {
@@ -163,6 +212,56 @@ function createBuildings(root, materials, random, collision) {
   createRamenShop(root, materials, -1, 7.2);
   createBlueBar(root, materials, 1, -12.5);
   createLanternRun(root, materials);
+  createEntranceGate(root, materials);
+}
+
+function createEntranceGate(root, materials) {
+  const z = 34.2;
+  const postMat = materials.blackMetal;
+  for (const side of [-1, 1]) {
+    root.add(box(0.22, 4.45, 0.28, postMat, [side * 3.42, 2.2, z], [0, 0, 0], true, true));
+    root.add(box(0.34, 0.18, 0.44, materials.rust, [side * 3.42, 4.36, z], [0, 0, 0], false, false));
+  }
+  root.add(box(7.25, 0.28, 0.34, postMat, [0, 4.42, z], [0, 0, 0], true, false));
+  root.add(box(7.0, 0.045, 0.38, new THREE.MeshBasicMaterial({ color: '#44d9ff' }), [0, 4.24, z + 0.01], [0, 0, 0], false, false));
+
+  const texture = canvasTexture(768, 160, (ctx, w, h) => {
+    const gradient = ctx.createLinearGradient(0, 0, w, 0);
+    gradient.addColorStop(0, '#10141e');
+    gradient.addColorStop(0.52, '#211225');
+    gradient.addColorStop(1, '#0b1a25');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#ff4fa3';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(8, 8, w - 16, h - 16);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff4df';
+    ctx.font = '900 76px "Hiragino Sans", "Yu Gothic", system-ui, sans-serif';
+    ctx.fillText('横丁', w * 0.28, h * 0.52);
+    ctx.fillStyle = '#80edff';
+    ctx.font = '900 54px Arial, system-ui, sans-serif';
+    ctx.fillText('YOKOCHO', w * 0.64, h * 0.53);
+    ctx.fillStyle = '#ffbd66';
+    ctx.font = '700 22px system-ui, sans-serif';
+    ctx.fillText('RAIN STUDY / 24H', w * 0.64, h * 0.82);
+  });
+  const signBack = box(4.9, 0.96, 0.12, materials.blackMetal, [0, 3.62, z + 0.02], [0, 0, 0], false, false);
+  root.add(signBack);
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(4.66, 0.82), new THREE.MeshBasicMaterial({ map: texture }));
+  front.position.set(0, 3.62, z + 0.091);
+  root.add(front);
+  const back = front.clone();
+  back.rotation.y = Math.PI;
+  back.position.z = z - 0.051;
+  root.add(back);
+
+  for (const x of [-2.25, 2.25]) {
+    const lantern = createLantern(materials, '#ff7040', 0.15, 0.32);
+    lantern.position.set(x, 3.12, z + 0.04);
+    root.add(lantern);
+  }
 }
 
 function addShopfront(root, materials, random, side, z, length, wallX, bayIndex) {
@@ -180,6 +279,17 @@ function addShopfront(root, materials, random, side, z, length, wallX, bayIndex)
     root.add(pane);
     for (let i = -1; i <= 1; i++) {
       root.add(box(0.052, 1.84, 0.055, frameMat, [inwardX - side * 0.012, 1.18, z + zOffset + i * width * 0.32], [0, 0, 0], false, false));
+    }
+    for (const y of [0.82, 1.34, 1.86]) {
+      root.add(box(0.055, 0.045, width, frameMat, [inwardX - side * 0.014, y, z + zOffset], [0, 0, 0], false, false));
+    }
+    for (let shelf = 0; shelf < 2; shelf++) {
+      const shelfY = 0.82 + shelf * 0.52;
+      root.add(box(0.22, 0.045, width * 0.72, materials.wood, [inwardX + side * 0.32, shelfY, z + zOffset], [0, 0, 0], false, false));
+      for (let item = 0; item < 5; item++) {
+        const itemZ = z + zOffset - width * 0.28 + item * width * 0.14;
+        root.add(box(0.12, range(random, 0.12, 0.24), 0.08, item % 2 ? materials.paintedMetal : materials.blackMetal, [inwardX + side * 0.32, shelfY + 0.1, itemZ], [0, 0, 0], false, false));
+      }
     }
     const interiorGlow = new THREE.Sprite(materials.glow.clone());
     interiorGlow.material.color.set(bayIndex % 2 ? '#ff9a4f' : '#75dfff');
@@ -212,9 +322,12 @@ function addShopfront(root, materials, random, side, z, length, wallX, bayIndex)
   }
 }
 
+const posterCache = new Map();
 function makePoster(random, seed) {
+  const cacheKey = seed % 6;
+  if (posterCache.has(cacheKey)) return posterCache.get(cacheKey);
   const palette = ['#ff4fa3', '#76e7ff', '#ffbd66', '#b7f26a'];
-  return new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshStandardMaterial({
     map: canvasTexture(180, 250, (ctx, w, h) => {
       ctx.fillStyle = seed % 2 ? '#e8e0cc' : '#151a24';
       ctx.fillRect(0, 0, w, h);
@@ -235,6 +348,8 @@ function makePoster(random, seed) {
     }),
     roughness: 0.72
   });
+  posterCache.set(cacheKey, material);
+  return material;
 }
 
 function addUpperDetails(root, materials, random, side, z, length, height, wallX, bayIndex) {
@@ -280,6 +395,36 @@ function addUpperDetails(root, materials, random, side, z, length, height, wallX
     for (let i = -3; i <= 3; i++) balcony.add(box(0.045, 0.68, 0.025, materials.blackMetal, [-side * 0.34, 0.36, i * 0.22], [0, 0, 0], false, false));
     balcony.add(box(0.045, 0.05, 1.65, materials.blackMetal, [-side * 0.34, 0.7, 0], [0, 0, 0], false, false));
     root.add(balcony);
+  }
+
+  for (const conduitY of [2.18, 2.48]) {
+    root.add(box(0.038, 0.038, length * 0.84, materials.blackMetal, [wallX - side * 0.075, conduitY + range(random, -0.04, 0.04), z], [0, 0, 0], false, false));
+  }
+
+  const meterCount = 1 + (bayIndex % 2);
+  for (let meterIndex = 0; meterIndex < meterCount; meterIndex++) {
+    const meterZ = z + range(random, -length * 0.34, length * 0.34);
+    const meterY = range(random, 1.18, 2.05);
+    root.add(box(0.13, 0.34, 0.28, materials.paintedMetal, [wallX - side * 0.13, meterY, meterZ], [0, 0, 0], true, false));
+    root.add(box(0.018, 0.055, 0.11, bayIndex % 2 ? materials.indicatorGreen : materials.indicatorAmber, [wallX - side * 0.205, meterY + 0.05, meterZ], [0, 0, 0], false, false));
+    root.add(box(0.035, range(random, 0.6, 1.4), 0.035, materials.blackMetal, [wallX - side * 0.13, meterY - 0.55, meterZ + 0.18], [0, 0, 0], false, false));
+  }
+
+  if (random() > 0.38) {
+    const lampZ = z + range(random, -length * 0.3, length * 0.3);
+    root.add(box(0.16, 0.07, 0.28, materials.blackMetal, [wallX - side * 0.18, 2.68, lampZ], [0, 0, 0], false, false));
+    root.add(box(0.08, 0.035, 0.2, materials.lampWarm, [wallX - side * 0.22, 2.62, lampZ], [0, 0, 0], false, false));
+  }
+
+  if (random() > 0.28) {
+    const noticeCount = 1 + Math.floor(random() * 3);
+    for (let n = 0; n < noticeCount; n++) {
+      const notice = new THREE.Mesh(new THREE.PlaneGeometry(range(random, 0.28, 0.46), range(random, 0.38, 0.64)), makePoster(random, bayIndex * 11 + n));
+      notice.position.set(wallX - side * 0.052, range(random, 1.15, 2.25), z + range(random, -length * 0.38, length * 0.38));
+      notice.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+      notice.rotation.z = range(random, -0.045, 0.045);
+      root.add(notice);
+    }
   }
 }
 
@@ -378,7 +523,7 @@ function createLanternRun(root, materials) {
       const t = i / (run.count - 1);
       const x = -3.0 + t * 6.0;
       const z = run.z - 2.45 + t * 4.9;
-      const lantern = createLantern(materials, run.color, 0.12 + (i % 2) * 0.018, 0.28);
+      const lantern = createLantern(materials, run.color, 0.17 + (i % 2) * 0.025, 0.4);
       lantern.position.set(x, 2.86 + Math.sin(t * Math.PI) * -0.12, z);
       root.add(lantern);
     }
