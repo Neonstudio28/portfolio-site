@@ -229,7 +229,7 @@ function syncVisuals() {
     const mesh = bodyVisuals.get(i);
     if (mesh) mesh.position.set(b.x, b.y, b.z);
     const t = trails.get(i);
-    if (t && system.steps % 3 === 0) {
+    if (t && trailsOn && system.steps % 3 === 0) {
       t.push(b.x, b.y, b.z);
       t.update();
     }
@@ -268,7 +268,7 @@ let probeDragStart = null;
 
 function updateCamera() {
   if (cameraMode === 'top') {
-    camera.position.set(orbit.target.x, 18, orbit.target.z);
+    camera.position.set(orbit.target.x, orbit.dist * 1.3, orbit.target.z + 0.001);
     camera.lookAt(orbit.target);
     return;
   }
@@ -343,6 +343,7 @@ canvas.addEventListener('pointerup', (e) => {
           }
           if (pts.length > 2) {
             predictLine.geometry.setFromPoints(pts);
+            predictLine.computeLineDistances();
             predictLine.visible = true;
           }
         }
@@ -392,7 +393,10 @@ for (const id of ['trails', 'labels', 'vectors', 'notes-toggle']) {
   $(id).addEventListener('click', () => {
     const pressed = $(id).getAttribute('aria-pressed') === 'true';
     $(id).setAttribute('aria-pressed', String(!pressed));
-    if (id === 'trails') trailsOn = !pressed;
+    if (id === 'trails') {
+      trailsOn = !pressed;
+      for (const [, t] of trails) t.line.visible = trailsOn;
+    }
     if (id === 'labels') {
       labelsOn = !pressed;
       for (const [, sp] of labelSprites) sp.visible = labelsOn;

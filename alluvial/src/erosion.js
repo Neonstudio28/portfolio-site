@@ -307,9 +307,11 @@ export class Terrain {
         if (x < 1 || y < 1 || x >= s - 1 || y >= s - 1) continue;
         const d = Math.sqrt(dx * dx + dy * dy) / radius;
         if (d > 1) continue;
-        const falloff = Math.cos(d * Math.PI) * 0.5 + 0.5;
+        // plateau-shaped falloff: broad flat center rises uniformly so
+        // repeated application builds a mound, not a self-sharpening needle
+        const falloff = d < 0.45 ? 1 : Math.max(0, Math.cos((d - 0.45) / 0.55 * Math.PI * 0.5));
         const i = y * s + x;
-        this.height[i] = Math.max(0, this.height[i] + delta * falloff);
+        this.height[i] = Math.max(0, Math.min(1.6, this.height[i] + delta * falloff));
       }
     }
     this.markDirty(cx, cy, radius + 1);

@@ -313,9 +313,9 @@ function tick(now) {
           erodeSpeed: 0.45,
         });
       } else if (sim.brushMode === 'raise') {
-        terrain.sculpt(g.x, g.y, sim.brushRadius * 0.6, 0.006 * sim.brushStrength);
+        terrain.sculpt(g.x, g.y, sim.brushRadius * 1.1, 0.0035 * sim.brushStrength);
       } else if (sim.brushMode === 'lower') {
-        terrain.sculpt(g.x, g.y, sim.brushRadius * 0.6, -0.006 * sim.brushStrength);
+        terrain.sculpt(g.x, g.y, sim.brushRadius * 1.1, -0.0035 * sim.brushStrength);
       }
     }
     rebuildMesh();
