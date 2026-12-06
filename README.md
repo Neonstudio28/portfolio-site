@@ -1,6 +1,6 @@
 # Neonstudio28 Portfolio Site
 
-Static interactive portfolio experiments. The current flagship piece is **Yokocho: Rain Study**, a real-time procedural Tokyo alley built with Three.js, custom shaders, procedural signage, weather systems, spatialized WebAudio, a timed delivery mini-game, and performance scaling. The collection also includes **Kinesis**, an inspectable marble-machine simulation, **Stride**, a hexapod gait laboratory, and **Rain Console**, a generative WebAudio instrument.
+Static interactive portfolio experiments. The current flagship piece is **Yokocho: Rain Study**, a real-time procedural Tokyo alley built with Three.js, custom shaders, procedural signage, weather systems, spatialized WebAudio, a timed delivery mini-game, and performance scaling. The collection also includes **Kinesis**, an inspectable marble-machine simulation, **Stride**, a hexapod gait laboratory, and **Rain Console**, a generative WebAudio instrument, and **Gravity Lab**, a real-time N-body orbital mechanics simulator.
 
 ## Run locally
 
@@ -12,6 +12,7 @@ python -m http.server 4174 --bind 127.0.0.1
 - Kinesis marble machine: http://127.0.0.1:4174/kinesis/
 - Stride hexapod gait lab: http://127.0.0.1:4174/stride/
 - Rain Console instrument: http://127.0.0.1:4174/rain-console/
+- Gravity Lab orbital simulator: http://127.0.0.1:4174/gravity/
 - Catalina desktop portfolio: http://127.0.0.1:4174/catalina/
 - Earlier balcony experiment: http://127.0.0.1:4174/balcony-test/
 
@@ -25,4 +26,8 @@ With the static server running and Chrome exposing its CDP endpoint, run:
 node tools/validate-portfolio.mjs
 ```
 
-The harness checks the landing grid and boots Yokocho, Kinesis, Stride, Rain Console, and Catalina in real browser tabs. It exercises key controls, captures screenshots, watches for console/page errors, and writes `validation-output/report.json`. Generated validation output is gitignored.
+The harness checks the landing grid and boots Yokocho, Kinesis, Stride, Rain Console, Gravity Lab, and Catalina in real browser tabs. It exercises key controls, captures screenshots, watches for console/page errors, and writes `validation-output/report.json`. Generated validation output is gitignored.
+
+### Gravity Lab notes
+
+Gravity Lab (`/gravity/`) integrates every body with fixed-step velocity Verlet in normalized units. Scenarios include a single-star Kepler system with massless belt debris, a circumbinary cascade, and the Chenciner–Montgomery figure-eight three-body solution. Probe launches copy live state into a temporary system for forward orbit prediction, and collisions merge momentum-conservingly. Energy drift and angular momentum are displayed live as numerical health diagnostics.

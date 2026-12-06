@@ -75,8 +75,8 @@ async function validateLanding() {
   await wait(1200);
   const data = await evaluate(page, `(()=>({cards:[...document.querySelectorAll('.project-card')].map(a=>({href:a.getAttribute('href'),title:a.querySelector('h3')?.textContent,image:getComputedStyle(a).backgroundImage.includes('url')})),hero:document.querySelector('h1')?.textContent}))()`);
   const result = { page: 'landing', checks: [], events: page.events, screenshot: await shot(page, 'landing') };
-  check(result, 'six project cards render', data.cards.length >= 6, { count: data.cards.length });
-  check(result, 'all new artifact links present', ['/yokocho/','/kinesis/','/stride/','/rain-console/'].every((href) => data.cards.some((card) => card.href === href)), data.cards);
+  check(result, 'seven project cards render', data.cards.length >= 7, { count: data.cards.length });
+  check(result, 'all new artifact links present', ['/yokocho/','/kinesis/','/stride/','/rain-console/','/gravity/'].every((href) => data.cards.some((card) => card.href === href)), data.cards);
   check(result, 'visual thumbnails assigned', data.cards.filter((card) => card.image).length >= 4, data.cards);
   await closePage(page);
   return result;
@@ -137,6 +137,34 @@ async function validateRainConsole() {
   return result;
 }
 
+async function validateGravity() {
+  const page = await openPage(`${base}/gravity/`);
+  await wait(2200);
+  const data = await evaluate(page, `(async()=>{
+    if(!window.__gravity.running)document.getElementById('power').click();
+    await new Promise(r=>setTimeout(r,2500));
+    const before=window.__gravity.getStats();
+    window.__gravity.launchProbe(3,0,0,2);
+    await new Promise(r=>setTimeout(r,400));
+    const afterProbe=window.__gravity.getStats();
+    window.__gravity.loadScenario('figure8');
+    await new Promise(r=>setTimeout(r,1500));
+    const fig=window.__gravity.getStats();
+    window.__gravity.loadScenario('kepler');
+    await new Promise(r=>setTimeout(r,800));
+    return {before,afterProbe,fig,resetBodies:window.__gravity.getStats().bodies};
+  })()`, true);
+  const result = { page: 'gravity', checks: [], events: page.events, screenshot: await shot(page, 'gravity') };
+  check(result, 'simulation advances steps', data.before.steps > 30, { steps: data.before.steps });
+  check(result, 'energy drift small in kepler', Math.abs(data.before.energyDrift) < 0.005, { drift: data.before.energyDrift });
+  check(result, 'probe launch adds body', data.afterProbe.bodies > data.before.bodies, { before: data.before.bodies, after: data.afterProbe.bodies });
+  check(result, 'figure eight runs three bodies', data.fig.bodies === 3 && data.fig.steps > 0, { bodies: data.fig.bodies, steps: data.fig.steps });
+  check(result, 'scenario reset restores belt', data.resetBodies > 80, { bodies: data.resetBodies });
+  check(result, 'errors absent', page.events.length === 0, page.events);
+  await closePage(page);
+  return result;
+}
+
 async function validateCatalina() {
   const page = await openPage(`${base}/catalina/`);
   await wait(1800);
@@ -151,7 +179,7 @@ async function validateCatalina() {
 await fs.mkdir(outDir, { recursive: true });
 const started = new Date().toISOString();
 const results = [];
-for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateCatalina]) {
+for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateCatalina]) {
   try {
     results.push(await validate());
   } catch (error) {
