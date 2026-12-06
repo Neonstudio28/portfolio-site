@@ -17,6 +17,8 @@ const state = {
   seed: Math.floor(Math.random() * 100000),
   forceCell: -1,
   startedAt: performance.now(),
+  activeMs: 0,
+  lastTick: performance.now(),
   bans: 0,
   finished: false,
   givingUp: false,
@@ -110,7 +112,10 @@ function tick() {
   if (!wfc) return;
 
   state.frame = (state.frame || 0) + 1;
+  state.lastTick = performance.now();
+  const nowT = performance.now();
   if (state.running && !state.finished) {
+    state.activeMs += nowT - (state.lastTick || nowT);
     const budget = 6 + state.speed;
     const frameStart = performance.now();
     let s = 0;
@@ -137,7 +142,7 @@ function tick() {
       }
     } else if (wfc.done) {
       state.finished = true;
-      const secs = ((performance.now() - state.startedAt) / 1000).toFixed(1);
+      const secs = (state.activeMs / 1000).toFixed(1);
       $('status').textContent = `structure complete in ${secs}s`;
     }
     if (state.frame % 2 === 0 || wfc.done) render();
@@ -146,7 +151,7 @@ function tick() {
   const total = state.gridSize * state.gridSize;
   $('collapsed').textContent = `${wfc.collapsedCount.toLocaleString()} / ${total.toLocaleString()}`;
   $('bans').textContent = wfc.totalBans > 1000 ? (wfc.totalBans / 1000).toFixed(1) + 'k' : wfc.totalBans;
-  if (!state.finished) $('elapsed').textContent = ((performance.now() - state.startedAt) / 1000).toFixed(1) + 's';
+  if (!state.finished) $('elapsed').textContent = (state.activeMs / 1000).toFixed(1) + 's';
 }
 
 // --- interaction ---
