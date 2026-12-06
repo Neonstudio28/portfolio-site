@@ -85,6 +85,7 @@ async function start() {
   progress(0.22, 'Raising the alley façades');
   await nextFrame();
   const city = buildYokocho(materials);
+  city.root.userData.cameraPosition = camera.position;
   const optimization = optimizeStaticMeshes(city.root);
   console.info('Yokocho static geometry merge', optimization);
   scene.add(city.root);

@@ -668,7 +668,14 @@ function animateWalker(walker, time, startZ, endZ, speed, phase) {
   const direction = Math.sign(endZ - startZ);
   const progress = ((time * speed + phase) % span) / span;
   const z = startZ + direction * progress * span;
-  const x = (walker.userData.laneOffset ?? 0) + Math.sin((time + phase) * 0.42) * 0.32;
+  let lane = (walker.userData.laneOffset ?? 0) + Math.sin((time + phase) * 0.42) * 0.32;
+  const cameraPosition = walker.parent?.userData.cameraPosition;
+  if (cameraPosition) {
+    const proximity = clamp(1 - Math.abs(z - cameraPosition.z) / 4.6, 0, 1);
+    const away = lane >= cameraPosition.x ? 1 : -1;
+    lane += away * proximity * 1.05;
+  }
+  const x = clamp(lane, -2.35, 2.35);
   walker.position.set(x, 0, z);
   walker.rotation.y = direction > 0 ? 0 : Math.PI;
   const parts = walker.userData.walkingParts;
