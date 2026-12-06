@@ -75,8 +75,8 @@ async function validateLanding() {
   await wait(1200);
   const data = await evaluate(page, `(()=>({cards:[...document.querySelectorAll('.project-card')].map(a=>({href:a.getAttribute('href'),title:a.querySelector('h3')?.textContent,image:getComputedStyle(a).backgroundImage.includes('url')})),hero:document.querySelector('h1')?.textContent}))()`);
   const result = { page: 'landing', checks: [], events: page.events, screenshot: await shot(page, 'landing') };
-  check(result, 'seven project cards render', data.cards.length >= 7, { count: data.cards.length });
-  check(result, 'all new artifact links present', ['/yokocho/','/kinesis/','/stride/','/rain-console/','/gravity/'].every((href) => data.cards.some((card) => card.href === href)), data.cards);
+  check(result, 'eight project cards render', data.cards.length >= 8, { count: data.cards.length });
+  check(result, 'all new artifact links present', ['/yokocho/','/kinesis/','/stride/','/rain-console/','/gravity/','/alluvial/'].every((href) => data.cards.some((card) => card.href === href)), data.cards);
   check(result, 'visual thumbnails assigned', data.cards.filter((card) => card.image).length >= 4, data.cards);
   await closePage(page);
   return result;
@@ -167,6 +167,36 @@ async function validateGravity() {
   return result;
 }
 
+async function validateAlluvial() {
+  const page = await openPage(`${base}/alluvial/`);
+  await wait(3500);
+  const data = await evaluate(page, `(async()=>{
+    if(!window.__alluvial.running)document.getElementById('power').click();
+    await new Promise(r=>setTimeout(r,1800));
+    const running=window.__alluvial.getStats();
+    const before=running.droplets;
+    window.__alluvial.simulate(1500);
+    const moreDroplets=window.__alluvial.terrain.totalDroplets;
+    const hBefore=window.__alluvial.terrain.height[96*192+96];
+    window.__alluvial.sculpt(96,96,8,0.05);
+    const hAfter=window.__alluvial.terrain.height[96*192+96];
+    window.__alluvial.loadPreset('crater');
+    const craterDroplets=window.__alluvial.terrain.totalDroplets;
+    document.getElementById('export').click();
+    return {running,before,moreDroplets,hBefore,hAfter,craterDroplets,downloadHidden:document.getElementById('download').hidden};
+  })()`, true);
+  const result = { page: 'alluvial', checks: [], events: page.events, screenshot: await shot(page, 'alluvial') };
+  check(result, 'ambient erosion advances', data.running.droplets > 1000, { droplets: data.running.droplets });
+  check(result, 'manual droplet batch adds', data.moreDroplets > data.before, { before: data.before, after: data.moreDroplets });
+  check(result, 'eroded mass positive', data.running.eroded > 10, { eroded: data.running.eroded });
+  check(result, 'sculpt brush changes height', Math.abs(data.hAfter - data.hBefore) > 0.005, { hBefore: data.hBefore, hAfter: data.hAfter });
+  check(result, 'preset reset works', data.craterDroplets === 0, { droplets: data.craterDroplets });
+  check(result, 'export produces download', data.downloadHidden === false, {});
+  check(result, 'errors absent', page.events.length === 0, page.events);
+  await closePage(page);
+  return result;
+}
+
 async function validateCatalina() {
   const page = await openPage(`${base}/catalina/`);
   await wait(1800);
@@ -181,7 +211,7 @@ async function validateCatalina() {
 await fs.mkdir(outDir, { recursive: true });
 const started = new Date().toISOString();
 const results = [];
-for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateCatalina]) {
+for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateAlluvial, validateCatalina]) {
   try {
     results.push(await validate());
   } catch (error) {
