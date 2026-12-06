@@ -630,6 +630,7 @@ function createStreetLife(root, materials, random, animated, collision) {
   walkerD.position.set(-0.4, 0, -56);
   walkerD.userData.laneOffset = 1.42;
   root.add(walkerD);
+  root.userData.walkers = [walkerA, walkerB, walkerC, walkerD];
   animated.push((time) => {
     animateWalker(walkerA, time, 8, -63, 0.82, 0);
     animateWalker(walkerB, time, -40, 34, 0.58, 3.2);

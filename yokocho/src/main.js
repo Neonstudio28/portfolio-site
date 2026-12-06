@@ -5,6 +5,7 @@ import { RainSystem } from './rain.js';
 import { CameraRig } from './controls.js';
 import { YokochoAudio } from './audio.js';
 import { YokochoUI } from './ui.js';
+import { DeliveryGame } from './game.js';
 import { createPostPipeline } from './post.js';
 import { optimizeStaticMeshes } from './optimize.js';
 import { clamp } from './utils.js';
@@ -112,6 +113,7 @@ async function start() {
     rig.pitch = -0.02;
   }
   const ui = new YokochoUI({ rig, audio });
+  const game = new DeliveryGame({ rig, city, scene });
   const post = createPostPipeline(renderer, scene, camera);
   const params = new URLSearchParams(location.search);
   if (params.has('photo')) ui.togglePhoto(true);
@@ -189,8 +191,10 @@ async function start() {
     city.root.userData.animateMaterials?.(time);
     for (const update of city.animated) update(time, dt);
     rig.update(time, reducedMotion ? dt * 0.35 : dt);
-    rain.update(time, 0.82);
-    audio.update(audioTime, 0.82);
+    game.update(time, dt);
+    const rainIntensity = game.getRainIntensity();
+    rain.update(time, rainIntensity);
+    audio.update(audioTime, rainIntensity);
     post.update(time, state.lightning);
 
     renderer.info.reset();
@@ -229,6 +233,7 @@ async function start() {
     rig,
     rain,
     optimization,
+    game,
     setMode: (mode) => rig.setMode(mode),
     setQuality: applyQuality,
     getStats: () => ({

@@ -40,12 +40,13 @@
     <section class="title-card" aria-label="Project title">
       <div class="eyebrow">YOKOCHO <span>横丁</span></div>
       <h2>Rain Study</h2>
-      <p>Procedural alley · neon weather · spatial audio</p>
+      <p>Procedural alley · neon weather · delivery run</p>
     </section>
 
     <nav class="controls-panel" aria-label="Scene controls">
       <button class="mode-button is-active" id="cinematic-button" type="button" title="Cinematic camera (C)">Cinematic</button>
       <button class="mode-button" id="explore-button" type="button" title="Walk the alley (E)">Explore</button>
+      <button class="mode-button" id="quest-button" type="button" title="Delivery run (G)">Deliver</button>
       <button class="icon-button" id="sound-button" type="button" title="Toggle sound (U)" aria-pressed="false">Sound</button>
       <button class="icon-button" id="photo-button" type="button" title="Photo mode (H)">Photo</button>
       <button class="icon-button" id="case-button" type="button" title="Technical notes (I)">Notes</button>
@@ -55,6 +56,15 @@
       <strong id="hint-title">Drag to look</strong>
       <span id="hint-copy">The camera drifts by itself. Press E to walk.</span>
     </aside>
+
+    <aside class="quest-panel" id="quest-panel" hidden>
+      <div class="quest-topline"><span id="quest-kicker">Midnight delivery</span><b id="quest-timer">2:30</b></div>
+      <h3 id="quest-title">Pick up at the ramen counter</h3>
+      <p id="quest-copy">Follow the beacon. Umbrellas slow you down.</p>
+      <div class="quest-progress" aria-hidden="true"><i id="quest-progress"></i></div>
+      <div class="quest-footer"><span id="quest-distance">--m</span><span id="quest-best">best —</span></div>
+    </aside>
+    <div class="quest-prompt" id="quest-prompt" hidden>F — Pick up the order</div>
 
     <aside class="metrics" id="metrics" hidden>
       <span><b id="fps">--</b> fps</span>
@@ -75,7 +85,7 @@
       <div class="case-study__intro">
         <span>Technical notes</span>
         <h2>Building a small world that feels inhabited</h2>
-        <p>Yokocho is intentionally compact: one lane, one weather system, one emotional register. The work is in the density — every sign, cable, shutter, reflection and sound is placed by rules rather than scattered as decoration.</p>
+        <p>Yokocho is intentionally compact: one lane, one weather system, one emotional register. The work is in the density — every sign, cable, shutter, reflection and sound is placed by rules rather than scattered as decoration. A timed delivery run turns the same space into a small systems-driven game.</p>
       </div>
       <div class="case-grid">
         <article>
@@ -91,8 +101,8 @@
           <p>The visual vocabulary comes from documentary photographs of Shimbashi, Asakusa and Shinjuku back alleys: vertical signboards, outdoor AC units, stacked crates, utility lines, shuttered storefronts, tarps and warm shop interiors against a blue night.</p>
         </article>
         <article>
-          <h3>Performance budget</h3>
-          <p>No external model or texture payload is required. Signage and surface variation are generated as canvas textures at load; repeated objects reuse geometry and materials, then static world-transformed geometry is merged by material. Pixel ratio, rain density and post cost adapt to frame time, with a lightweight fallback for reduced-motion and low-power devices.</p>
+          <h3>Playable systems</h3>
+          <p>The delivery mode layers objective routing, distance-aware interaction, a countdown, persistent best runs, pedestrian collision slowdown and an animated world-space beacon onto the walking controller. No external model or texture payload is required; generated signage, merged static geometry and adaptive quality keep the scene deployable as a small static site.</p>
         </article>
       </div>
       <dl class="fact-list">
