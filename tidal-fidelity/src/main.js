@@ -9,14 +9,15 @@ renderer.setSize(innerWidth, innerHeight);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x04090e);
-scene.fog = new THREE.FogExp2(0x04090e, 0.011);
+scene.fog = new THREE.FogExp2(0x04090e, 0.0085);
 
 const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 400);
 camera.position.set(0, 26, 30);
 
-scene.add(new THREE.HemisphereLight(0x2a4a5a, 0x0a1218, 0.85));
+scene.add(new THREE.HemisphereLight(0x3a5c72, 0x0e1a22, 1.5));
 const moon = new THREE.DirectionalLight(0x9fd8e8, 0.75);
 moon.position.set(-30, 48, 20);
+moon.intensity = 1.15;
 scene.add(moon);
 const hubLight = new THREE.PointLight(0xffb54d, 55, 42, 1.9);
 hubLight.position.set(0, 7, 0);
@@ -39,7 +40,7 @@ const WORLD = 92;
 {
   const hexGeo = new THREE.CylinderGeometry(1, 1, 1, 6);
   const mat = new THREE.MeshStandardMaterial({ color: 0x1a2530, roughness: 0.92, metalness: 0.08 });
-  const algaeMat = new THREE.MeshStandardMaterial({ color: 0x1a2530, roughness: 0.9, emissive: 0x1d8a5a, emissiveIntensity: 0.28 });
+  const algaeMat = new THREE.MeshStandardMaterial({ color: 0x1a2530, roughness: 0.9, emissive: 0x1d8a5a, emissiveIntensity: 0.5 });
   const cells = [];
   const step = 3.1;
   for (let q = -14; q <= 14; q++) for (let r = -14; r <= 14; r++) {
@@ -249,7 +250,7 @@ function spawnCrab() {
   mesh.add(shell, eyeL, eyeR);
   mesh.position.set(Math.cos(a) * r, 0.4, Math.sin(a) * r);
   scene.add(mesh);
-  state.crabs.push({ mesh, hp: 22 + game.round * 6, speed: 2.1 + game.round * 0.25 + Math.random() * 0.5, attackCd: 0 });
+  state.crabs.push({ mesh, hp: 16 + game.round * 5, speed: 1.8 + game.round * 0.2 + Math.random() * 0.4, attackCd: 0 });
   state.crabsSpawned++;
 }
 
@@ -321,8 +322,8 @@ function tick() {
     water.position.y = -1.4 + game.tide * 2.1;
     audio.setTide(game.tide);
 
-    if (game.tide > 0.62 && state.crabsSpawned < 2 + game.round * 2 && Math.random() < dt * 0.8) spawnCrab();
-    if (game.tide < 0.3) state.crabsSpawned = 0;
+    if (game.tide > 0.62 && state.crabsSpawned < game.round + (game.round > 1 ? 1 : 0) && Math.random() < dt * 0.45) spawnCrab();
+    if (game.tide < 0.3) { state.crabsSpawned = 0; for (let i = state.crabs.length - 1; i >= 0; i--) { scene.remove(state.crabs[i].mesh); state.crabs.splice(i, 1); } }
 
     // player movement
     const sp = 8.5;
@@ -450,14 +451,14 @@ function tick() {
       else {
         c.attackCd -= dt;
         if (c.attackCd <= 0) {
-          c.attackCd = 1.1;
+          c.attackCd = 1.5;
           if (target) {
             target.hp -= 6;
             target.mesh.material.emissiveIntensity = 1.2;
             setTimeout(() => { if (target.mesh.material) target.mesh.material.emissiveIntensity = 0.4; }, 120);
             if (target.hp <= 0) { scene.remove(target.mesh); state.walls.splice(state.walls.indexOf(target), 1); audio.crabDie(); }
           } else {
-            game.hubHp -= 2.2;
+            game.hubHp -= 1.4;
             audio.hubHit();
             if (game.hubHp <= 0) gameOver();
           }
