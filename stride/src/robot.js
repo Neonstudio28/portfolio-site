@@ -233,6 +233,7 @@ export class Hexapod {
       leg.phase = 0;
     }
     this.stepCount = 0;
+    this.gaitTime = 0.45;
     this.updateVisual(0);
   }
 
@@ -345,14 +346,19 @@ export class Hexapod {
   setSkeletonVisible(value) {
     for (const leg of this.legs) {
       if (!leg.marker) {
-        leg.marker = mesh(new THREE.TorusGeometry(0.105, 0.009, 8, 30), this.materials.cyan, false, false);
+        const markerMaterial = new THREE.MeshBasicMaterial({ color: '#76e7ff', transparent: true, opacity: 0.95, depthTest: false });
+        leg.marker = mesh(new THREE.TorusGeometry(0.135, 0.014, 8, 34), markerMaterial, false, false);
+        leg.marker.renderOrder = 20;
         leg.marker.rotation.x = Math.PI / 2;
         this.scene.add(leg.marker);
       }
       leg.marker.visible = value;
     }
     this.materials.shell.transparent = value;
-    this.materials.shell.opacity = value ? 0.38 : 1;
+    this.materials.shell.opacity = value ? 0.18 : 1;
+    this.materials.orange.transparent = value;
+    this.materials.orange.opacity = value ? 0.48 : 1;
     this.materials.shell.needsUpdate = true;
+    this.materials.orange.needsUpdate = true;
   }
 }
