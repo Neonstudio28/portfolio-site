@@ -1,6 +1,6 @@
 # Neonstudio28 Portfolio Site
 
-Static interactive portfolio experiments. The current flagship piece is **Yokocho: Rain Study**, a real-time procedural Tokyo alley built with Three.js, custom shaders, procedural signage, weather systems, spatialized WebAudio, a timed delivery mini-game, and performance scaling.
+Static interactive portfolio experiments. The current flagship piece is **Yokocho: Rain Study**, a real-time procedural Tokyo alley built with Three.js, custom shaders, procedural signage, weather systems, spatialized WebAudio, a timed delivery mini-game, and performance scaling. The collection also includes **Kinesis**, an inspectable marble-machine simulation, and **Rain Console**, a generative WebAudio instrument.
 
 ## Run locally
 
@@ -9,6 +9,7 @@ python -m http.server 4174 --bind 127.0.0.1
 ```
 
 - Flagship: http://127.0.0.1:4174/yokocho/
+- Kinesis marble machine: http://127.0.0.1:4174/kinesis/
 - Rain Console instrument: http://127.0.0.1:4174/rain-console/
 - Catalina desktop portfolio: http://127.0.0.1:4174/catalina/
 - Earlier balcony experiment: http://127.0.0.1:4174/balcony-test/
