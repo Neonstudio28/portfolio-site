@@ -304,9 +304,10 @@ let fps = 60;
 function animate() {
   requestAnimationFrame(animate);
   const now = performance.now() / 1000;
-  const dt = Math.min(0.045, now - last);
+  const rawDt = now - last;
+  const dt = Math.min(0.045, rawDt);
   last = now;
-  fps += ((1 / Math.max(dt, 0.001)) - fps) * 0.04;
+  fps += ((1 / Math.max(rawDt, 0.001)) - fps) * 0.04;
   if (sim.running) {
     sim.time += dt * sim.speedScale;
     for (const marble of machine.marbles) updateMarble(marble, dt);
