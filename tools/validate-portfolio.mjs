@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const endpoint = process.env.CDP_ENDPOINT ?? 'http://localhost:29229';
+const base = process.env.PORTFOLIO_BASE ?? 'http://127.0.0.1:4174';
+const outDir = path.resolve(process.env.VALIDATION_OUT ?? 'validation-output');
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const version = await (await fetch(`${endpoint}/json/version`)).json();
+const ws = new WebSocket(version.webSocketDebuggerUrl);
+let nextId = 1;
+const pending = new Map();
+ws.onmessage = (event) => {
+  const message = JSON.parse(event.data);
+  if (!message.id || !pending.has(message.id)) return;
+  const { resolve, reject } = pending.get(message.id);
+  pending.delete(message.id);
+  message.error ? reject(new Error(message.error.message)) : resolve(message.result);
+};
+await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
+function send(method, params = {}, sessionId) {
+  const id = nextId++;
+  const payload = { id, method, params };
+  if (sessionId) payload.sessionId = sessionId;
+  ws.send(JSON.stringify(payload));
+  return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
+}
+
+async function openPage(url, width = 1440, height = 960) {
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+  const events = [];
+  const listener = (event) => {
+    const message = JSON.parse(event.data);
+    if (message.method === 'Runtime.exceptionThrown') events.push({ type: 'exception', text: message.params.exceptionDetails.text + ' ' + (message.params.exceptionDetails.exception?.description ?? '') });
+    if (message.method === 'Log.entryAdded' && message.params.entry.level === 'error') events.push({ type: 'console-error', text: message.params.entry.text });
+  };
+  ws.addEventListener('message', listener);
+  await send('Runtime.enable', {}, sessionId);
+  await send('Log.enable', {}, sessionId);
+  await send('Page.enable', {}, sessionId);
+  await send('Network.enable', {}, sessionId);
+  await send('Network.setCacheDisabled', { cacheDisabled: true }, sessionId);
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 900 }, sessionId);
+  await send('Page.navigate', { url }, sessionId);
+  return { targetId, sessionId, events, listener };
+}
+async function closePage(page) {
+  ws.removeEventListener('message', page.listener);
+  await send('Target.closeTarget', { targetId: page.targetId });
+}
+async function evaluate(page, expression, awaitPromise = false) {
+  const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise }, page.sessionId);
+  if (result.exceptionDetails) throw new Error(result.exceptionDetails.text + ' ' + (result.exceptionDetails.exception?.description ?? ''));
+  return result.result.value;
+}
+async function shot(page, name) {
+  const result = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }, page.sessionId);
+  const file = path.join(outDir, `${name}.png`);
+  await fs.writeFile(file, Buffer.from(result.data, 'base64'));
+  return file;
+}
+async function realClick(page, selector) {
+  const point = await evaluate(page, `(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', clickCount: 1 }, page.sessionId);
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', clickCount: 1 }, page.sessionId);
+}
+function check(result, name, condition, details = {}) {
+  result.checks.push({ name, pass: Boolean(condition), details });
+}
+
+async function validateLanding() {
+  const page = await openPage(`${base}/`);
+  await wait(1200);
+  const data = await evaluate(page, `(()=>({cards:[...document.querySelectorAll('.project-card')].map(a=>({href:a.getAttribute('href'),title:a.querySelector('h3')?.textContent,image:getComputedStyle(a).backgroundImage.includes('url')})),hero:document.querySelector('h1')?.textContent}))()`);
+  const result = { page: 'landing', checks: [], events: page.events, screenshot: await shot(page, 'landing') };
+  check(result, 'six project cards render', data.cards.length >= 6, { count: data.cards.length });
+  check(result, 'all new artifact links present', ['/yokocho/','/kinesis/','/stride/','/rain-console/'].every((href) => data.cards.some((card) => card.href === href)), data.cards);
+  check(result, 'visual thumbnails assigned', data.cards.filter((card) => card.image).length >= 4, data.cards);
+  await closePage(page);
+  return result;
+}
+
+async function validateYokocho() {
+  const page = await openPage(`${base}/yokocho/`);
+  await wait(3600);
+  const data = await evaluate(page, `(()=>{document.getElementById('quest-button')?.click();return {ready:!!window.__yokocho,stats:window.__yokocho?.getStats?.(),questHidden:document.getElementById('quest-panel')?.hidden,title:document.getElementById('quest-title')?.textContent}})()`);
+  await wait(600);
+  const after = await evaluate(page, `(()=>({state:window.__yokocho?.game?.state,timer:document.getElementById('quest-timer')?.textContent,distance:document.getElementById('quest-distance')?.textContent}))()`);
+  const result = { page: 'yokocho', checks: [], events: page.events, screenshot: await shot(page, 'yokocho') };
+  check(result, 'scene exposes runtime and stats', data.ready && data.stats?.calls > 0, { calls: data.stats?.calls, quality: data.stats?.quality });
+  check(result, 'delivery mode starts', data.questHidden === false && after.state === 'active', { title: data.title, timer: after.timer, distance: after.distance });
+  check(result, 'renderer errors absent', page.events.length === 0, page.events);
+  await closePage(page);
+  return result;
+}
+
+async function validateKinesis() {
+  const page = await openPage(`${base}/kinesis/`);
+  await wait(1800);
+  const data = await evaluate(page, `(async()=>{window.__kinesis.setRunning(true);window.__kinesis.sim.speedScale=1;await new Promise(r=>setTimeout(r,1800));document.getElementById('route').click();document.getElementById('xray').click();return {stats:window.__kinesis.getStats(),route:window.__kinesis.sim.routeMode,xray:window.__kinesis.machine.materials.walnut.opacity,positions:window.__kinesis.machine.marbles.map(m=>m.mesh.position.length())}})()`, true);
+  const result = { page: 'kinesis', checks: [], events: page.events, screenshot: await shot(page, 'kinesis') };
+  check(result, 'marble simulation advances', data.stats.running && data.positions.every((v) => v > 0.5), { paths: data.stats.marblePaths, positions: data.positions });
+  check(result, 'route and x-ray controls mutate scene', data.route === 'spiral' && data.xray < 0.5, { route: data.route, xray: data.xray });
+  check(result, 'draw calls within budget', data.stats.calls < 260, { calls: data.stats.calls, triangles: data.stats.triangles });
+  check(result, 'renderer errors absent', page.events.length === 0, page.events);
+  await closePage(page);
+  return result;
+}
+
+async function validateStride() {
+  const page = await openPage(`${base}/stride/`);
+  await wait(2600);
+  const data = await evaluate(page, `(()=>{document.querySelector('[data-gait="ripple"]').click();document.getElementById('skeleton').click();const stats=window.__stride.getStats();const stance=stats.legs.filter(l=>!l.transfer).map(l=>Math.abs((l.foot[1]-.045)-l.ground));return {stats,markers:window.__stride.robot.legs.filter(l=>l.marker?.visible).length,shell:window.__stride.robot.materials.shell.opacity,maxContactError:Math.max(...stance)}})()`);
+  const result = { page: 'stride', checks: [], events: page.events, screenshot: await shot(page, 'stride') };
+  check(result, 'autopilot locomotion advances', data.stats.steps > 0 && data.stats.velocity > 0.35, { steps: data.stats.steps, velocity: data.stats.velocity });
+  check(result, 'stance feet track terrain', data.maxContactError < 0.08, { maxContactError: data.maxContactError });
+  check(result, 'gait and skeleton controls work', data.stats.gait === 'ripple' && data.markers === 6 && data.shell < 0.3, { gait: data.stats.gait, markers: data.markers, shell: data.shell });
+  check(result, 'draw calls within budget', data.stats.calls < 220, { calls: data.stats.calls });
+  check(result, 'renderer errors absent', page.events.length === 0, page.events);
+  await closePage(page);
+  return result;
+}
+
+async function validateRainConsole() {
+  const page = await openPage(`${base}/rain-console/`);
+  await wait(1500);
+  await realClick(page, '#power');
+  await wait(900);
+  const data = await evaluate(page, `(async()=>{document.getElementById('record').click();await new Promise(r=>setTimeout(r,450));document.getElementById('record').click();await new Promise(r=>setTimeout(r,500));return {running:window.__rainConsole?.engine.running,state:window.__rainConsole?.engine.ctx?.state,step:window.__rainConsole?.engine.step,downloadHidden:document.getElementById('download').hidden,downloadText:document.getElementById('download').textContent}})()`, true);
+  const result = { page: 'rain-console', checks: [], events: page.events, screenshot: await shot(page, 'rain-console') };
+  check(result, 'real click starts audio graph', data.running === true && data.state === 'running' && data.step > 0, data);
+  check(result, 'recording produces download', data.downloadHidden === false && data.downloadText.includes('Download'), { downloadText: data.downloadText });
+  check(result, 'renderer/audio errors absent', page.events.length === 0, page.events);
+  await closePage(page);
+  return result;
+}
+
+async function validateCatalina() {
+  const page = await openPage(`${base}/catalina/`);
+  await wait(1800);
+  const data = await evaluate(page, `(()=>({title:document.title,text:document.body.innerText.slice(0,240),windows:document.querySelectorAll('.window').length}))()`);
+  const result = { page: 'catalina', checks: [], events: page.events, screenshot: await shot(page, 'catalina') };
+  check(result, 'desktop portfolio boots', data.text.length > 80, { title: data.title, windows: data.windows });
+  check(result, 'errors absent', page.events.length === 0, page.events);
+  await closePage(page);
+  return result;
+}
+
+await fs.mkdir(outDir, { recursive: true });
+const started = new Date().toISOString();
+const results = [];
+for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateCatalina]) {
+  try {
+    results.push(await validate());
+  } catch (error) {
+    results.push({ page: validate.name, checks: [{ name: 'harness completed', pass: false, details: { error: String(error.stack || error) } }], events: [] });
+  }
+}
+const failed = results.flatMap((result) => result.checks.filter((item) => !item.pass).map((item) => ({ page: result.page, check: item.name, details: item.details })));
+const report = { started, base, endpoint, passed: failed.length === 0, totalChecks: results.reduce((sum, result) => sum + result.checks.length, 0), failed, results };
+await fs.writeFile(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2));
+console.log(JSON.stringify({ passed: report.passed, totalChecks: report.totalChecks, failed, outDir }, null, 2));
+ws.close();
+process.exit(failed.length ? 1 : 0);

@@ -16,3 +16,13 @@ python -m http.server 4174 --bind 127.0.0.1
 - Earlier balcony experiment: http://127.0.0.1:4174/balcony-test/
 
 No build step is required; Three.js modules are vendored for deterministic static deployment.
+
+## Automated validation
+
+With the static server running and Chrome exposing its CDP endpoint, run:
+
+```bash
+node tools/validate-portfolio.mjs
+```
+
+The harness checks the landing grid and boots Yokocho, Kinesis, Stride, Rain Console, and Catalina in real browser tabs. It exercises key controls, captures screenshots, watches for console/page errors, and writes `validation-output/report.json`. Generated validation output is gitignored.
