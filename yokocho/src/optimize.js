@@ -47,7 +47,13 @@ export function optimizeStaticMeshes(root) {
     }
   }
   root.add(mergedRoot);
-  return { mergedCount, removedCount };
+  let strippedGroups = 0;
+  root.traverse((object) => {
+    if (!object.isMesh || Array.isArray(object.material) || !object.geometry?.groups?.length) return;
+    strippedGroups += object.geometry.groups.length;
+    object.geometry.groups = [];
+  });
+  return { mergedCount, removedCount, strippedGroups };
 }
 
 function hasDynamicAncestor(object) {
