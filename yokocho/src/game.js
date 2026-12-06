@@ -9,10 +9,11 @@ const DROPOFFS = [
 ];
 
 export class DeliveryGame {
-  constructor({ rig, city, scene }) {
+  constructor({ rig, city, scene, audio }) {
     this.rig = rig;
     this.city = city;
     this.scene = scene;
+    this.audio = audio;
     this.button = document.getElementById('quest-button');
     this.panel = document.getElementById('quest-panel');
     this.kicker = document.getElementById('quest-kicker');
@@ -125,11 +126,16 @@ export class DeliveryGame {
   interact() {
     if (this.state !== 'active' || this.rig.mode !== 'explore') return;
     const target = this.target();
-    if (this.playerDistance(target) > 1.45) return;
+    if (this.playerDistance(target) > 1.45) {
+      this.audio?.cue('error');
+      return;
+    }
     if (this.phase === 'pickup') {
       this.phase = 'delivery';
+      this.audio?.cue('pickup');
     } else {
       this.deliveries++;
+      this.audio?.cue(this.deliveries >= DROPOFFS.length ? 'complete' : 'delivery');
       this.phase = 'pickup';
       if (this.deliveries >= DROPOFFS.length) {
         this.finish(true);
@@ -156,6 +162,7 @@ export class DeliveryGame {
         this.rig.velocity.multiplyScalar(Math.pow(0.05, dt));
         if (this.bumpCooldown <= 0) {
           this.bumpCooldown = 0.8;
+          this.audio?.cue('bump');
           document.body.classList.add('quest-bump');
           window.setTimeout(() => document.body.classList.remove('quest-bump'), 170);
         }

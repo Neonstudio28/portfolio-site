@@ -193,6 +193,51 @@ export class YokochoAudio {
     osc.stop(now + 0.12);
   }
 
+  cue(kind) {
+    if (!this.context || !this.enabled) return;
+    const ctx = this.context;
+    const now = ctx.currentTime;
+    const playTone = (frequency, offset, duration, peak, type = 'sine') => {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(frequency, now + offset);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(peak, now + offset + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + duration);
+      osc.connect(gain);
+      gain.connect(this.master);
+      osc.start(now + offset);
+      osc.stop(now + offset + duration + 0.03);
+    };
+    if (kind === 'pickup') {
+      playTone(520, 0, 0.16, 0.055, 'triangle');
+      playTone(780, 0.09, 0.2, 0.045, 'triangle');
+    } else if (kind === 'delivery') {
+      playTone(392, 0, 0.16, 0.055, 'triangle');
+      playTone(523.25, 0.08, 0.18, 0.05, 'triangle');
+      playTone(659.25, 0.17, 0.28, 0.052, 'triangle');
+    } else if (kind === 'complete') {
+      [392, 493.88, 587.33, 783.99].forEach((frequency, index) => playTone(frequency, index * 0.075, 0.32, 0.052, 'triangle'));
+    } else if (kind === 'error') {
+      playTone(180, 0, 0.14, 0.04, 'square');
+    } else if (kind === 'bump') {
+      const source = ctx.createBufferSource();
+      source.buffer = this.noiseBuffer(0.22);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 180;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.09, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.master);
+      source.start(now);
+    }
+  }
+
   thunder() {
     const ctx = this.context;
     const now = ctx.currentTime;

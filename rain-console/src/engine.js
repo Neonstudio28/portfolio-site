@@ -30,6 +30,7 @@ export class RainConsoleEngine {
     this.running = true;
     this.nextStepTime = this.ctx.currentTime + 0.06;
     this.master.gain.setTargetAtTime(0.78, this.ctx.currentTime, 0.25);
+    this.setXY(this.xy.x, this.xy.y);
   }
 
   async stop() {

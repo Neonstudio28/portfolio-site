@@ -113,7 +113,7 @@ async function start() {
     rig.pitch = -0.02;
   }
   const ui = new YokochoUI({ rig, audio });
-  const game = new DeliveryGame({ rig, city, scene });
+  const game = new DeliveryGame({ rig, city, scene, audio });
   const post = createPostPipeline(renderer, scene, camera);
   const params = new URLSearchParams(location.search);
   if (params.has('photo')) ui.togglePhoto(true);

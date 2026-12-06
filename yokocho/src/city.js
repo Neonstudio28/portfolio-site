@@ -638,6 +638,30 @@ function createStreetLife(root, materials, random, animated, collision) {
     animateWalker(walkerD, time, -56, 30, 0.68, 9.4);
   });
 
+  const recipients = [
+    { x: 2.58, z: -11.75, coat: '#26344a', umbrella: '#4e6f91', scale: 0.9, phase: 0.4 },
+    { x: -2.52, z: -28.72, coat: '#463038', umbrella: '#6d4658', scale: 0.86, phase: 2.2 },
+    { x: 2.55, z: -45.72, coat: '#2c3d35', umbrella: '#4f6d58', scale: 0.94, phase: 4.1 }
+  ].map((spec) => {
+    const person = createPerson(materials, spec.coat, spec.umbrella);
+    person.scale.setScalar(spec.scale);
+    person.position.set(spec.x, 0, spec.z);
+    person.rotation.y = spec.x > 0 ? -Math.PI / 2 : Math.PI / 2;
+    person.userData.idlePhase = spec.phase;
+    root.add(person);
+    return person;
+  });
+  animated.push((time) => {
+    for (const person of recipients) {
+      const parts = person.userData.walkingParts;
+      const phase = person.userData.idlePhase;
+      if (!parts) continue;
+      parts.canopy.rotation.z = Math.sin(time * 1.2 + phase) * 0.045;
+      parts.head.rotation.y = Math.sin(time * 0.72 + phase) * 0.28;
+      person.position.y = Math.sin(time * 1.7 + phase) * 0.012;
+    }
+  });
+
   const cat = createCat(materials);
   root.add(cat);
   animated.push((time) => {
