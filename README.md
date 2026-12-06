@@ -32,3 +32,7 @@ The harness checks the landing grid and boots Yokocho, Kinesis, Stride, Rain Con
 ### Gravity Lab notes
 
 Gravity Lab (`/gravity/`) integrates every body with fixed-step velocity Verlet in normalized units. Scenarios include a single-star Kepler system with massless belt debris, a circumbinary cascade, and the Chenciner–Montgomery figure-eight three-body solution. Probe launches copy live state into a temporary system for forward orbit prediction, and collisions merge momentum-conservingly. Energy drift and angular momentum are displayed live as numerical health diagnostics.
+
+## Agentic skills
+
+The [`skills/`](./skills/) directory contains three production-grade skills for AI agents building interactive web work — artifact architecture, CDP browser validation, and procedural WebAudio — distilled from measured lessons in this repo (draw-call forensics, trusted-input requirements, erosion brush artifacts, integrator energy behavior). They are written to be installed as agent skills but read fine as engineering notes.
