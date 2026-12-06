@@ -46,7 +46,7 @@
     <nav class="controls-panel" aria-label="Scene controls">
       <button class="mode-button is-active" id="cinematic-button" type="button" title="Cinematic camera (C)">Cinematic</button>
       <button class="mode-button" id="explore-button" type="button" title="Walk the alley (E)">Explore</button>
-      <button class="icon-button" id="sound-button" type="button" title="Toggle sound (S)" aria-pressed="false">Sound</button>
+      <button class="icon-button" id="sound-button" type="button" title="Toggle sound (U)" aria-pressed="false">Sound</button>
       <button class="icon-button" id="photo-button" type="button" title="Photo mode (H)">Photo</button>
       <button class="icon-button" id="case-button" type="button" title="Technical notes (I)">Notes</button>
     </nav>
@@ -69,7 +69,7 @@
     <span>real-time · procedural · 2026</span>
   </div>
 
-  <section class="case-study" id="case-study" aria-label="Technical case study" hidden>
+  <section class="case-study" id="case-study" role="dialog" aria-modal="true" aria-label="Technical case study" hidden>
     <div class="case-study__panel">
       <button class="case-study__close" id="case-close" type="button" aria-label="Close technical notes">×</button>
       <div class="case-study__intro">
@@ -92,13 +92,13 @@
         </article>
         <article>
           <h3>Performance budget</h3>
-          <p>No external model or texture payload is required. Signage and surface variation are generated as canvas textures at load; repeated objects reuse geometry and materials. Pixel ratio adapts to frame time, with a lightweight fallback for reduced-motion and low-power devices.</p>
+          <p>No external model or texture payload is required. Signage and surface variation are generated as canvas textures at load; repeated objects reuse geometry and materials, then static world-transformed geometry is merged by material. Pixel ratio, rain density and post cost adapt to frame time, with a lightweight fallback for reduced-motion and low-power devices.</p>
         </article>
       </div>
       <dl class="fact-list">
         <div><dt>Renderer</dt><dd>Three.js WebGL2</dd></div>
         <div><dt>Assets</dt><dd>100% procedural</dd></div>
-        <div><dt>Payload</dt><dd id="payload-fact">local vendor runtime</dd></div>
+        <div><dt>Payload</dt><dd id="payload-fact">2.3 MB static payload</dd></div>
         <div><dt>Input</dt><dd>Mouse · touch · keyboard</dd></div>
       </dl>
     </div>

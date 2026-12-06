@@ -63,7 +63,7 @@ async function start() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.38;
   renderer.shadowMap.enabled = false;
-  renderer.info.autoReset = true;
+  renderer.info.autoReset = false;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#050912');
@@ -112,6 +112,8 @@ async function start() {
   const ui = new YokochoUI({ rig, audio });
   const post = createPostPipeline(renderer, scene, camera);
   const params = new URLSearchParams(location.search);
+  if (params.has('photo')) ui.togglePhoto(true);
+  if (params.has('notes')) ui.toggleCase(true);
   const usePost = params.get('post') !== '0';
   if (params.has('nobloom')) post.bloom.enabled = false;
   if (params.has('nograde')) post.grade.enabled = false;
@@ -186,6 +188,7 @@ async function start() {
     audio.update(audioTime, 0.82);
     post.update(time, state.lightning);
 
+    renderer.info.reset();
     composerRender();
     updatePerformance(dt);
   }

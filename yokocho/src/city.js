@@ -46,7 +46,7 @@ export function buildYokocho(materials) {
   createGround(root, materials, random);
   createBuildings(root, materials, random, collision);
   createOverhead(root, materials, random);
-  createStreetLife(root, materials, random, animated);
+  createStreetLife(root, materials, random, animated, collision);
   createDistantCity(root, materials, random, animated);
   createWeatherDetails(root, materials, random);
   const fans = [];
@@ -564,11 +564,12 @@ function createOverhead(root, materials, random) {
   }
 }
 
-function createStreetLife(root, materials, random, animated) {
+function createStreetLife(root, materials, random, animated, collision) {
   const clutterZ = [31, 24, 17, 9, 2, -6, -14, -21, -29, -36, -44, -53, -61];
   clutterZ.forEach((z, index) => {
     const side = index % 2 ? 1 : -1;
     const x = side * range(random, 2.8, 3.15);
+    collision.obstacles.push({ x, z, radius: 0.62 });
     if (index % 4 === 0) {
       const vending = createVendingMachine(materials, index);
       vending.position.set(x, 0, z);
@@ -606,6 +607,7 @@ function createStreetLife(root, materials, random, animated) {
       bags.add(bag);
     }
     root.add(bags);
+    collision.obstacles.push({ x, z, radius: 0.55 });
   }
 
   const walkerA = createPerson(materials, '#242d3b');

@@ -48,7 +48,7 @@ export class YokochoUI {
       if (key === 'h') this.togglePhoto();
       if (key === 'i') this.toggleCase(this.caseStudy.hidden);
       if (key === 'escape') this.toggleCase(false);
-      if (key === 's' && !event.repeat) this.soundButton.click();
+      if (key === 'u' && !event.repeat) this.soundButton.click();
       if (key === 'm') this.metrics.hidden = !this.metrics.hidden;
     });
     this.rig.onModeChange = (mode) => this.updateMode(mode);

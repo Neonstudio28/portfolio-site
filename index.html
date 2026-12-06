@@ -1,7 +1,89 @@
 <!doctype html>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Neon — Interactive Portfolio</title>
-<meta http-equiv="refresh" content="0; url=/yokocho/">
-<link rel="canonical" href="/yokocho/">
-<body style="margin:0;background:#05070d;color:#eaf4ff;display:grid;place-items:center;height:100vh;font-family:Inter,system-ui,sans-serif"><a style="color:#8ee7ff" href="/yokocho/">Enter Yokocho: Rain Study</a></body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neon Studio28 — Real-time interactive portfolio</title>
+  <meta name="description" content="Portfolio of real-time interactive worlds, procedural environments, and polished browser-native creative technology.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/home.css">
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="/" aria-label="Neon Studio28 home"><span class="brand-mark" aria-hidden="true"></span><span>Neon Studio28</span></a>
+    <nav aria-label="Portfolio navigation">
+      <a href="#work">Work</a>
+      <a href="/yokocho/?notes=1">Process</a>
+      <a href="https://github.com/Neonstudio28" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="shell hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="kicker">Interactive portfolio / 2026</div>
+        <h1 id="hero-title">Real-time worlds <em>with authored density.</em></h1>
+        <p class="lede">I build browser-native environments that behave like small games: procedural systems, cinematic lighting, spatial sound, first-person controls and performance instrumentation — shipped as fast static web experiences.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="/yokocho/">Enter Yokocho</a>
+          <a class="button" href="/yokocho/?notes=1">Read technical notes</a>
+        </div>
+        <div class="fact-row" aria-label="Portfolio facts">
+          <div class="fact"><b>WebGL2 / Three.js</b><span>rendering</span></div>
+          <div class="fact"><b>100% procedural</b><span>asset pipeline</span></div>
+          <div class="fact"><b>No build step</b><span>static deployment</span></div>
+        </div>
+      </div>
+
+      <div class="showcase" aria-label="Yokocho Rain Study preview">
+        <div class="browser-card">
+          <div class="browser-chrome" aria-hidden="true"><i></i><i></i><i></i><span>yokocho / live scene</span></div>
+          <img src="/assets/yokocho-hero.jpg" alt="Rainy neon Tokyo alley rendered in real time with lanterns, signs, reflections and passing pedestrians" width="1440" height="960">
+          <div class="card-caption"><strong>Yokocho: Rain Study</strong><span>procedural alley · neon weather · spatial audio</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell work" id="work" aria-labelledby="work-title">
+      <div class="section-heading">
+        <h2 id="work-title">Selected experiments</h2>
+        <p>Each piece is built as a complete system rather than a visual sketch: interaction, sound, atmosphere, tooling and performance are part of the design.</p>
+      </div>
+      <div class="project-grid">
+        <a class="project-card featured" style="--project-image:url('/assets/yokocho-hero.jpg')" href="/yokocho/">
+          <span class="project-index">01</span>
+          <div>
+            <h3>Yokocho: Rain Study</h3>
+            <p>A dense procedural Tokyo alley with generated signage, wet asphalt reflections, shader-driven rain and splashes, animated pedestrians, a passing train, cinematic camera work and a synthesized rainscape.</p>
+            <div class="project-meta"><span>Three.js</span><span>GLSL</span><span>WebAudio</span><span>Adaptive quality</span></div>
+          </div>
+        </a>
+        <a class="project-card secondary" href="/balcony-test/">
+          <span class="project-index">02</span>
+          <div>
+            <h3>Balcony Test</h3>
+            <p>An earlier atmospheric Tokyo balcony experiment exploring environmental storytelling, embedded interfaces and ambient interaction.</p>
+          </div>
+          <div class="project-meta"><span>WebGL</span><span>Interface study</span><span>Ambience</span></div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer">
+    <span>Built as static HTML / CSS / JavaScript</span>
+    <a href="https://github.com/Neonstudio28/portfolio-site" rel="noreferrer">Source repository</a>
+  </footer>
+
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const card = document.querySelector('.browser-card');
+      addEventListener('pointermove', (event) => {
+        const x = event.clientX / innerWidth - 0.5;
+        const y = event.clientY / innerHeight - 0.5;
+        card.style.transform = `rotateX(${3 - y * 3}deg) rotateY(${-7 + x * 5}deg) rotateZ(1deg)`;
+      }, { passive: true });
+    }
+  </script>
+</body>
+</html>
