@@ -70,7 +70,7 @@ async function start() {
   scene.fog = new THREE.FogExp2('#07101a', 0.031);
 
   const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.08, 150);
-  camera.position.set(0, 2.05, 35);
+  camera.position.set(0, 2.05, 42);
 
   const audio = new YokochoAudio();
   const progress = (value, label) => {
@@ -91,6 +91,7 @@ async function start() {
 
   progress(0.56, 'Seeding rain and neon weather');
   await nextFrame();
+  scene.traverse((object) => { if (object.isSprite) object.visible = false; });
   const rain = new RainSystem(materials);
   scene.add(rain.group);
 
@@ -114,6 +115,7 @@ async function start() {
   const params = new URLSearchParams(location.search);
   if (params.has('photo')) ui.togglePhoto(true);
   if (params.has('notes')) ui.toggleCase(true);
+  if (params.has('nosprites')) scene.traverse((object) => { if (object.isSprite) object.visible = false; });
   const usePost = params.get('post') !== '0';
   if (params.has('nobloom')) post.bloom.enabled = false;
   if (params.has('nograde')) post.grade.enabled = false;
@@ -168,7 +170,8 @@ async function start() {
       return;
     }
     const now = performance.now() / 1000;
-    const dt = clamp(now - state.lastTime, 0.001, 0.05);
+    const rawDelta = Math.max(now - state.lastTime, 0.0001);
+    const dt = clamp(rawDelta, 0.001, 0.05);
     state.lastTime = now;
     const time = now;
     audioTime += dt;
@@ -190,7 +193,7 @@ async function start() {
 
     renderer.info.reset();
     composerRender();
-    updatePerformance(dt);
+    updatePerformance(dt, rawDelta);
   }
 
   function composerRender() {
@@ -198,8 +201,8 @@ async function start() {
     else renderer.render(scene, camera);
   }
 
-  function updatePerformance(dt) {
-    const instant = 1 / Math.max(dt, 0.0001);
+  function updatePerformance(dt, rawDelta) {
+    const instant = 1 / Math.max(rawDelta, 0.0001);
     state.fps = state.fps * 0.94 + instant * 0.06;
     state.qualityTimer += dt;
     state.metricsTimer += dt;
@@ -242,5 +245,5 @@ async function start() {
 
 start().catch((error) => {
   console.error(error);
-  loaderStatus.textContent = 'The alley failed to load — see console for details';
+  if (!loaderStatus.textContent.includes('WebGL')) loaderStatus.textContent = 'The alley failed to load — see console for details';
 });

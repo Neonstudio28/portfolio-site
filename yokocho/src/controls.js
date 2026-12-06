@@ -8,7 +8,7 @@ export class CameraRig {
     this.collision = collision;
     this.landmarks = landmarks;
     this.mode = 'cinematic';
-    this.position = new THREE.Vector3(0, 2.05, 35);
+    this.position = new THREE.Vector3(0, 2.05, 42);
     this.velocity = new THREE.Vector3();
     this.yaw = 0;
     this.pitch = -0.03;
@@ -17,6 +17,7 @@ export class CameraRig {
     this.keys = new Set();
     this.look = { active: false, id: -1, x: 0, y: 0 };
     this.moveTouch = { active: false, id: -1, x: 0, y: 0, dx: 0, dy: 0 };
+    this.touchNub = document.querySelector('#touch-stick i');
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.onModeChange = null;
     this.bind();
@@ -65,6 +66,7 @@ export class CameraRig {
         this.moveTouch.active = false;
         this.moveTouch.dx = 0;
         this.moveTouch.dy = 0;
+        this.updateTouchNub();
       }
     };
     this.canvas.addEventListener('pointerup', release);
@@ -111,9 +113,16 @@ export class CameraRig {
     else this.updateExplore(time, dt);
   }
 
+  updateTouchNub() {
+    if (!this.touchNub) return;
+    const x = this.moveTouch.dx * 24;
+    const y = this.moveTouch.dy * 24;
+    this.touchNub.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+  }
+
   updateCinematic(time, dt) {
-    const loop = this.reducedMotion ? 0.18 : 0.5 + 0.5 * Math.sin(time * 0.026 - 1.1);
-    const z = lerp(36, -56, loop);
+    const loop = this.reducedMotion ? 0.18 : (1 - Math.cos(time * 0.045 + 0.05)) * 0.5;
+    const z = lerp(42, -56, loop);
     const x = Math.sin(time * 0.11) * 0.62 + Math.sin(z * 0.17) * 0.24;
     const y = 2.05 + Math.sin(time * 0.17) * 0.12 + Math.sin(z * 0.09) * 0.16;
     this.dragYaw = lerp(this.dragYaw, 0, dt * 0.11);
@@ -159,6 +168,7 @@ export class CameraRig {
       }
     }
 
+    this.updateTouchNub();
     const moving = Math.min(1, this.velocity.length() / 2.2);
     const bob = this.reducedMotion ? 0 : Math.sin(time * 8.5) * 0.025 * moving;
     this.camera.position.set(this.position.x, 1.66 + bob, this.position.z);

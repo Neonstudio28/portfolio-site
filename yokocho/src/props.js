@@ -161,7 +161,8 @@ export function createLantern(materials, color = '#ff6a42', radius = 0.16, heigh
   glow.material.color.set(color);
   glow.material.opacity = 0.23;
   glow.scale.set(radius * 4.5, radius * 4.5, 1);
-  group.add(body, top, bottom, cord);
+  glow.material.opacity = 0.11;
+  group.add(body, top, bottom, cord, glow);
   group.userData.lantern = { material: paper, sprite: glow.material, base: 0.85, seed: Math.random() * 10 };
   return group;
 }
@@ -333,7 +334,7 @@ export function createSteamVent(materials, count = 8) {
   return plane;
 }
 
-export function createPerson(materials, coatColor = '#252a35') {
+export function createPerson(materials, coatColor = '#252a35', umbrellaColor = '#31516c') {
   const group = new THREE.Group();
   const coat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.72 });
   const skin = new THREE.MeshStandardMaterial({ color: '#b98764', roughness: 0.62 });
@@ -342,10 +343,15 @@ export function createPerson(materials, coatColor = '#252a35') {
   const legA = box(0.11, 0.48, 0.12, materials.blackMetal, [-0.08, 0.27, 0]);
   const legB = legA.clone();
   legB.position.x = 0.08;
-  const umbrellaMat = new THREE.MeshStandardMaterial({ color: '#182332', roughness: 0.38, metalness: 0.02, side: THREE.DoubleSide });
-  const canopy = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.22, 10, 1, true), umbrellaMat);
+  const umbrellaMat = new THREE.MeshStandardMaterial({ color: umbrellaColor, roughness: 0.3, metalness: 0.03, emissive: umbrellaColor, emissiveIntensity: 0.18, side: THREE.DoubleSide });
+  const canopy = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.24, 18, 1, true), umbrellaMat);
   canopy.position.set(0.08, 1.76, 0);
   const shaft = cylinder(0.012, 0.012, 0.74, materials.blackMetal, [0.08, 1.44, 0], [0, 0, 0], 6);
+  for (let rib = 0; rib < 6; rib++) {
+    const angle = (rib / 6) * Math.PI * 2;
+    const spoke = cylinder(0.004, 0.004, 0.54, materials.blackMetal, [0.08 + Math.cos(angle) * 0.22, 1.68, Math.sin(angle) * 0.22], [Math.PI / 2.7, angle, 0], 5, false, false);
+    group.add(spoke);
+  }
   group.add(body, head, legA, legB, canopy, shaft);
   group.userData.walkingParts = { legA, legB, canopy, head };
   return group;

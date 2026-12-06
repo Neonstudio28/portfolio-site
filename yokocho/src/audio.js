@@ -88,7 +88,7 @@ export class YokochoAudio {
       gain.connect(stereo);
       stereo.connect(this.master);
       source.start();
-      this.nodes.push({ type: 'rain', gain, filter });
+      this.nodes.push({ type: 'rain', gain, filter, base: gainValue });
     }
   }
 
@@ -157,7 +157,7 @@ export class YokochoAudio {
   update(time, intensity = 0.8) {
     if (!this.context || !this.enabled) return;
     for (const node of this.nodes) {
-      if (node.type === 'rain') node.gain.gain.setTargetAtTime(node.gain.gain.value * 0.96 + (0.08 + intensity * 0.05) * 0.04, this.context.currentTime, 0.8);
+      if (node.type === 'rain') node.gain.gain.setTargetAtTime(node.base * (0.72 + intensity * 0.46), this.context.currentTime, 0.8);
     }
     if (time > this.nextDrop) {
       this.drop();

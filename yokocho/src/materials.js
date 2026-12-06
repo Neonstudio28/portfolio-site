@@ -89,9 +89,24 @@ export function createMaterials() {
     ctx.fillRect(w / 2 - 3, 6, 6, h - 12);
     ctx.fillRect(6, h / 2 - 3, w - 12, 6);
   });
+  const windowTextureDark = canvasTexture(96, 144, (ctx, w, h) => {
+    ctx.fillStyle = '#070b10';
+    ctx.fillRect(0, 0, w, h);
+    const gradient = ctx.createLinearGradient(0, 0, w, h);
+    gradient.addColorStop(0, '#24394b');
+    gradient.addColorStop(0.45, '#101b29');
+    gradient.addColorStop(1, '#070b12');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(8, 8, w - 16, h - 16);
+    ctx.fillStyle = 'rgba(160,220,255,.11)';
+    ctx.fillRect(13, 12, 12, h - 24);
+    ctx.fillStyle = 'rgba(3,6,10,.9)';
+    ctx.fillRect(w / 2 - 3, 6, 6, h - 12);
+    ctx.fillRect(6, h / 2 - 3, w - 12, 6);
+  });
   const windowLitWarm = new THREE.MeshBasicMaterial({ map: windowTextureWarm });
   const windowLitCool = new THREE.MeshBasicMaterial({ map: windowTextureCool });
-  const windowDark = new THREE.MeshStandardMaterial({ color: '#111820', roughness: 0.28, metalness: 0.12 });
+  const windowDark = new THREE.MeshStandardMaterial({ map: windowTextureDark, color: '#b8c7d8', roughness: 0.22, metalness: 0.18 });
 
   const indicatorGreen = new THREE.MeshBasicMaterial({ color: '#78ffb4' });
   const indicatorAmber = new THREE.MeshBasicMaterial({ color: '#ffbd66' });
@@ -217,6 +232,7 @@ export function createMaterials() {
 
   const glow = new THREE.SpriteMaterial({
     map: glowTexture,
+    alphaMap: glowTexture,
     color: '#ffffff',
     transparent: true,
     opacity: 0.55,

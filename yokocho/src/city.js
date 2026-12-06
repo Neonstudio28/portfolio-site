@@ -138,8 +138,9 @@ function addNeonReflection(root, random, side, z, color) {
     reflectionMaterials.set(color, new THREE.MeshBasicMaterial({
       color,
       map: reflectionTexture(),
+      alphaMap: reflectionTexture(),
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.14,
       depthWrite: false,
       blending: THREE.AdditiveBlending
     }));
@@ -216,7 +217,7 @@ function createBuildings(root, materials, random, collision) {
 }
 
 function createEntranceGate(root, materials) {
-  const z = 34.2;
+  const z = 29.4;
   const postMat = materials.blackMetal;
   for (const side of [-1, 1]) {
     root.add(box(0.22, 4.45, 0.28, postMat, [side * 3.42, 2.2, z], [0, 0, 0], true, true));
@@ -610,16 +611,30 @@ function createStreetLife(root, materials, random, animated, collision) {
     collision.obstacles.push({ x, z, radius: 0.55 });
   }
 
-  const walkerA = createPerson(materials, '#242d3b');
-  walkerA.position.set(-0.9, 0, 26);
+  const walkerA = createPerson(materials, '#242d3b', '#315d78');
+  walkerA.position.set(-0.9, 0, 8);
+  walkerA.userData.laneOffset = -1.48;
   root.add(walkerA);
-  const walkerB = createPerson(materials, '#352332');
+  const walkerB = createPerson(materials, '#352332', '#6b3349');
   walkerB.scale.setScalar(0.88);
   walkerB.position.set(1.0, 0, -40);
+  walkerB.userData.laneOffset = 1.52;
   root.add(walkerB);
+  const walkerC = createPerson(materials, '#1f3030', '#2f5b55');
+  walkerC.scale.setScalar(0.94);
+  walkerC.position.set(0.6, 0, -8);
+  walkerC.userData.laneOffset = -1.58;
+  root.add(walkerC);
+  const walkerD = createPerson(materials, '#3b3024', '#6a5634');
+  walkerD.scale.setScalar(0.82);
+  walkerD.position.set(-0.4, 0, -56);
+  walkerD.userData.laneOffset = 1.42;
+  root.add(walkerD);
   animated.push((time) => {
-    animateWalker(walkerA, time, 26, -63, 0.82, 0);
+    animateWalker(walkerA, time, 8, -63, 0.82, 0);
     animateWalker(walkerB, time, -40, 34, 0.58, 3.2);
+    animateWalker(walkerC, time, -8, -64, 0.46, 6.1);
+    animateWalker(walkerD, time, -56, 30, 0.68, 9.4);
   });
 
   const cat = createCat(materials);
@@ -653,7 +668,7 @@ function animateWalker(walker, time, startZ, endZ, speed, phase) {
   const direction = Math.sign(endZ - startZ);
   const progress = ((time * speed + phase) % span) / span;
   const z = startZ + direction * progress * span;
-  const x = Math.sin((time + phase) * 0.42) * 0.58;
+  const x = (walker.userData.laneOffset ?? 0) + Math.sin((time + phase) * 0.42) * 0.32;
   walker.position.set(x, 0, z);
   walker.rotation.y = direction > 0 ? 0 : Math.PI;
   const parts = walker.userData.walkingParts;
@@ -732,13 +747,9 @@ function createDistantCity(root, materials, random, animated) {
   for (let i = 0; i < 5; i++) {
     const car = new THREE.Group();
     const color = i % 2 ? '#76e7ff' : '#ff4f73';
-    const lightA = new THREE.Sprite(materials.glow.clone());
-    lightA.material.color.set(color);
-    lightA.material.opacity = 0.42;
-    lightA.scale.set(0.9, 0.45, 1);
-    const lightB = lightA.clone();
-    lightA.position.x = -0.25;
-    lightB.position.x = 0.25;
+    const lightMat = new THREE.MeshBasicMaterial({ color });
+    const lightA = box(0.22, 0.11, 0.035, lightMat, [-0.25, 0, 0], [0, 0, 0], false, false);
+    const lightB = box(0.22, 0.11, 0.035, lightMat, [0.25, 0, 0], [0, 0, 0], false, false);
     car.add(lightA, lightB);
     car.position.y = 0.5;
     carGroup.add(car);
