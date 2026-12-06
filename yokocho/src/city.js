@@ -224,7 +224,7 @@ function createEntranceGate(root, materials) {
     root.add(box(0.34, 0.18, 0.44, materials.rust, [side * 3.42, 4.36, z], [0, 0, 0], false, false));
   }
   root.add(box(7.25, 0.28, 0.34, postMat, [0, 4.42, z], [0, 0, 0], true, false));
-  root.add(box(7.0, 0.045, 0.38, new THREE.MeshBasicMaterial({ color: '#44d9ff' }), [0, 4.24, z + 0.01], [0, 0, 0], false, false));
+  root.add(box(7.0, 0.045, 0.38, new THREE.MeshBasicMaterial({ color: '#22a9cf' }), [0, 4.24, z + 0.01], [0, 0, 0], false, false));
 
   const texture = canvasTexture(768, 160, (ctx, w, h) => {
     const gradient = ctx.createLinearGradient(0, 0, w, 0);
@@ -248,14 +248,14 @@ function createEntranceGate(root, materials) {
     ctx.font = '700 22px system-ui, sans-serif';
     ctx.fillText('RAIN STUDY / 24H', w * 0.64, h * 0.82);
   });
-  const signBack = box(4.9, 0.96, 0.12, materials.blackMetal, [0, 3.62, z + 0.02], [0, 0, 0], false, false);
+  const signBack = box(5.35, 1.08, 0.12, materials.blackMetal, [0, 3.62, z + 0.02], [0, 0, 0], false, false);
   root.add(signBack);
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(4.66, 0.82), new THREE.MeshBasicMaterial({ map: texture }));
-  front.position.set(0, 3.62, z + 0.091);
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(5.08, 0.92), new THREE.MeshBasicMaterial({ map: texture }));
+  front.position.set(0, 3.62, z + 0.18);
   root.add(front);
   const back = front.clone();
   back.rotation.y = Math.PI;
-  back.position.z = z - 0.051;
+  back.position.z = z - 0.08;
   root.add(back);
 
   for (const x of [-2.25, 2.25]) {

@@ -138,7 +138,7 @@ async function start() {
     const base = window.devicePixelRatio || 1;
     state.pixelRatio = quality === 'high' ? Math.min(base, 1.8) : quality === 'medium' ? Math.min(base, 1.3) : 1;
     renderer.setPixelRatio(state.pixelRatio);
-    post.bloom.strength = quality === 'high' ? 0.62 : quality === 'medium' ? 0.48 : 0.34;
+    post.bloom.strength = quality === 'high' ? 0.42 : quality === 'medium' ? 0.32 : 0.22;
     rain.setQuality(quality);
     resize();
   }
@@ -162,6 +162,7 @@ async function start() {
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let audioTime = 0;
+  const startTime = performance.now() / 1000;
 
   function animate() {
     requestAnimationFrame(animate);
@@ -173,7 +174,7 @@ async function start() {
     const rawDelta = Math.max(now - state.lastTime, 0.0001);
     const dt = clamp(rawDelta, 0.001, 0.05);
     state.lastTime = now;
-    const time = now;
+    const time = now - startTime;
     audioTime += dt;
 
     materials.uniforms.time.value = time;
@@ -231,6 +232,7 @@ async function start() {
     setQuality: applyQuality,
     getStats: () => ({
       fps: state.fps,
+      time: performance.now() / 1000 - startTime,
       quality: state.quality,
       calls: renderer.info.render.calls,
       triangles: renderer.info.render.triangles,

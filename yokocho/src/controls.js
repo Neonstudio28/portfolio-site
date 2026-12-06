@@ -121,7 +121,7 @@ export class CameraRig {
   }
 
   updateCinematic(time, dt) {
-    const loop = this.reducedMotion ? 0.18 : (1 - Math.cos(time * 0.045 + 0.05)) * 0.5;
+    const loop = this.reducedMotion ? 0.02 : (1 - Math.cos(time * 0.045 + 0.05)) * 0.5;
     const z = lerp(42, -56, loop);
     const x = Math.sin(time * 0.11) * 0.62 + Math.sin(z * 0.17) * 0.24;
     const y = 2.05 + Math.sin(time * 0.17) * 0.12 + Math.sin(z * 0.09) * 0.16;

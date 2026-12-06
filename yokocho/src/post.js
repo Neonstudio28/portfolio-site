@@ -10,8 +10,8 @@ export function createPostPipeline(renderer, scene, camera) {
   const renderPass = new RenderPass(scene, camera);
   composer.addPass(renderPass);
 
-  const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.62, 0.64, 0.18);
-  bloom.enabled = new URLSearchParams(window.location.search).has('bloom');
+  const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.42, 0.5, 0.28);
+  bloom.enabled = !new URLSearchParams(window.location.search).has('nobloom');
   composer.addPass(bloom);
 
   const grade = new ShaderPass({
