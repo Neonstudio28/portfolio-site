@@ -494,3 +494,14 @@ h1 em {
   }
   .browser-card { transform: none !important; }
 }
+
+/* craft / engineering depth */
+.craft{padding:72px 0 40px}
+.craft-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:28px}
+.craft-card{border:1px solid rgba(140,180,220,.12);border-radius:14px;padding:22px 20px;background:linear-gradient(160deg,rgba(20,28,38,.55),rgba(10,14,20,.35));position:relative}
+.craft-index{position:absolute;top:14px;right:16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(140,180,220,.35)}
+.craft-card h3{font-size:16px;font-weight:600;margin-bottom:10px}
+.craft-card p{font-size:13px;line-height:1.65;color:var(--dim,#8a97a5)}
+.craft-card code{font-family:'JetBrains Mono',monospace;font-size:11px;color:#9fd8ff;background:rgba(110,180,255,.08);padding:1px 5px;border-radius:4px}
+.craft-card a{color:#9fd8ff;text-decoration:none}
+.craft-card a:hover{text-decoration:underline}

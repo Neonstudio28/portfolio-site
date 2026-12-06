@@ -126,6 +126,36 @@
     </section>
   </main>
 
+
+    <section class="shell craft" id="craft" aria-labelledby="craft-title">
+      <div class="section-heading">
+        <h2 id="craft-title">Engineering depth</h2>
+        <p>The visible artifacts are only half the work. The other half is measurement, correctness invariants and tooling that makes the quality repeatable.</p>
+      </div>
+      <div class="craft-grid">
+        <div class="craft-card">
+          <span class="craft-index">A</span>
+          <h3>Browser validation harness</h3>
+          <p><code>tools/validate-portfolio.mjs</code> drives every artifact in real browser tabs over raw Chrome DevTools Protocol — no test framework dependency. It exercises primary controls with trusted input events, asserts numerical invariants (integrator energy drift, foot-ground contact error, marble cycle completion) and watches for console errors across <b>38 checks</b>.</p>
+        </div>
+        <div class="craft-card">
+          <span class="craft-index">B</span>
+          <h3>Draw-call forensics</h3>
+          <p>Performance work is measured, not guessed: transmissive glass was costing a hidden second scene render pass in Yokocho (831 → 462 draw calls when replaced), gear geometry in Kinesis is instanced (368 → ~204), and post-processing pipelines reset <code>renderer.info</code> manually because per-pass auto-reset hides the real numbers.</p>
+        </div>
+        <div class="craft-card">
+          <span class="craft-index">C</span>
+          <h3>Correctness as a feature</h3>
+          <p>Gravity Lab displays its own energy drift live — numerical error is telemetry, not something to hide. Collisions conserve momentum. Erosion brushes are distance-weighted because single-cell pits produce the classic spike artifact. Figure-eight initial conditions are the real Chenciner–Montgomery values.</p>
+        </div>
+        <div class="craft-card">
+          <span class="craft-index">D</span>
+          <h3>Agentic skills pack</h3>
+          <p>The <a href="https://github.com/Neonstudio28/portfolio-site/tree/devin/1796584927-yokocho-rain-study/skills" rel="noreferrer"><code>skills/</code> directory</a> distills the session's verified lessons into three production-grade skills for AI agents: artifact architecture, CDP browser validation, and procedural WebAudio. Written as installable agent skills; readable as engineering notes.</p>
+        </div>
+      </div>
+    </section>
+
   <footer class="shell footer">
     <span>Built as static HTML / CSS / JavaScript</span>
     <a href="https://github.com/Neonstudio28/portfolio-site" rel="noreferrer">Source repository</a>

@@ -76,7 +76,7 @@ async function validateLanding() {
   const data = await evaluate(page, `(()=>({cards:[...document.querySelectorAll('.project-card')].map(a=>({href:a.getAttribute('href'),title:a.querySelector('h3')?.textContent,image:getComputedStyle(a).backgroundImage.includes('url')})),hero:document.querySelector('h1')?.textContent}))()`);
   const result = { page: 'landing', checks: [], events: page.events, screenshot: await shot(page, 'landing') };
   check(result, 'nine project cards render', data.cards.length >= 9, { count: data.cards.length });
-  check(result, 'all new artifact links present', ['/yokocho/','/kinesis/','/stride/','/rain-console/','/gravity/','/alluvial/','/tessell/'].every((href) => data.cards.some((card) => card.href === href)), data.cards);
+  check(result, 'all new artifact links present', ['yokocho/','kinesis/','stride/','rain-console/','gravity/','alluvial/','tessell/'].every((href) => data.cards.some((card) => card.href === href || card.href === '/' + href)), data.cards);
   check(result, 'visual thumbnails assigned', data.cards.filter((card) => card.image).length >= 4, data.cards);
   await closePage(page);
   return result;
