@@ -75,8 +75,8 @@ async function validateLanding() {
   await wait(1200);
   const data = await evaluate(page, `(()=>({cards:[...document.querySelectorAll('.project-card')].map(a=>({href:a.getAttribute('href'),title:a.querySelector('h3')?.textContent,image:getComputedStyle(a).backgroundImage.includes('url')})),hero:document.querySelector('h1')?.textContent}))()`);
   const result = { page: 'landing', checks: [], events: page.events, screenshot: await shot(page, 'landing') };
-  check(result, 'eight project cards render', data.cards.length >= 8, { count: data.cards.length });
-  check(result, 'all new artifact links present', ['/yokocho/','/kinesis/','/stride/','/rain-console/','/gravity/','/alluvial/'].every((href) => data.cards.some((card) => card.href === href)), data.cards);
+  check(result, 'nine project cards render', data.cards.length >= 9, { count: data.cards.length });
+  check(result, 'all new artifact links present', ['/yokocho/','/kinesis/','/stride/','/rain-console/','/gravity/','/alluvial/','/tessell/'].every((href) => data.cards.some((card) => card.href === href)), data.cards);
   check(result, 'visual thumbnails assigned', data.cards.filter((card) => card.image).length >= 4, data.cards);
   await closePage(page);
   return result;
@@ -197,6 +197,30 @@ async function validateAlluvial() {
   return result;
 }
 
+async function validateTessell() {
+  const page = await openPage(`${base}/tessell/`);
+  await wait(3500);
+  const data = await evaluate(page, `(async()=>{
+    if(!window.__tessell.running)document.getElementById('power').click();
+    await new Promise(r=>setTimeout(r,5000));
+    const mid=window.__tessell.getStats();
+    document.querySelector('[data-sample="circuit"]').click();
+    await new Promise(r=>setTimeout(r,1200));
+    const circuit=window.__tessell.getStats();
+    document.getElementById('finish').click();
+    await new Promise(r=>setTimeout(r,2500));
+    return {mid,circuit,after:window.__tessell.getStats()};
+  })()`, true);
+  const result = { page: 'tessell', checks: [], events: page.events, screenshot: await shot(page, 'tessell') };
+  check(result, 'collapse advances', data.mid.collapsed > 30, { collapsed: data.mid.collapsed });
+  check(result, 'patterns extracted', data.mid.patterns > 100, { patterns: data.mid.patterns });
+  check(result, 'sample switch rebuilds', data.circuit.sample === 'circuit', { sample: data.circuit.sample });
+  check(result, 'finish completes or reseeds', data.after.done === true || data.after.restarts > 0, { done: data.after.done, restarts: data.after.restarts, collapsed: data.after.collapsed });
+  check(result, 'errors absent', page.events.length === 0, page.events);
+  await closePage(page);
+  return result;
+}
+
 async function validateCatalina() {
   const page = await openPage(`${base}/catalina/`);
   await wait(1800);
@@ -211,7 +235,7 @@ async function validateCatalina() {
 await fs.mkdir(outDir, { recursive: true });
 const started = new Date().toISOString();
 const results = [];
-for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateAlluvial, validateCatalina]) {
+for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateAlluvial, validateTessell, validateCatalina]) {
   try {
     results.push(await validate());
   } catch (error) {

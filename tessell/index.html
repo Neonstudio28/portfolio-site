@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tessell — Wave Function Collapse Synthesis Lab</title>
+  <meta name="description" content="Watch wave function collapse synthesize large coherent structures from small samples — overlapping pattern extraction, entropy-minimizing collapse, constraint propagation, live on canvas.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a10'/%3E%3Crect x='10' y='10' width='20' height='20' fill='%23beb096'/%3E%3Crect x='34' y='10' width='20' height='20' fill='%23221e30'/%3E%3Crect x='10' y='34' width='20' height='20' fill='%23221e30'/%3E%3Crect x='34' y='34' width='20' height='20' fill='%23beb096'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="app">
+  <section class="hud title-card">
+    <div class="live"><i></i>CONSTRAINT PROPAGATION</div>
+    <h1>Tessell</h1>
+    <p>Wave function collapse, watched live. Small samples are decomposed into overlapping patterns; the synthesizer collapses the lowest-entropy cell and propagates constraints until a large coherent structure emerges.</p>
+  </section>
+  <section class="hud sample-panel" aria-label="Samples">
+    <p class="eyebrow">Sample structure</p>
+    <button class="sample active" data-sample="maze" type="button"><canvas class="sample-preview" width="24" height="24"></canvas><b>Maze corridors</b></button>
+    <button class="sample" data-sample="circuit" type="button"><canvas class="sample-preview" width="24" height="24"></canvas><b>Circuit traces</b></button>
+    <button class="sample" data-sample="coast" type="button"><canvas class="sample-preview" width="24" height="24"></canvas><b>Coastlines</b></button>
+    <button class="sample" data-sample="garden" type="button"><canvas class="sample-preview" width="24" height="24"></canvas><b>Garden paths</b></button>
+  </section>
+  <div class="stage-wrap">
+    <canvas id="stage" width="48" height="48" aria-label="Wave function collapse synthesis canvas"></canvas>
+    <div class="status" id="status">collapsing…</div>
+  </div>
+  <section class="hud control-panel" aria-label="Simulation controls">
+    <div class="transport">
+      <button id="power" class="live-button" type="button">Pause</button>
+      <button id="restart" type="button">New seed</button>
+      <button id="finish" type="button">Finish instantly</button>
+    </div>
+    <label class="slider"><span>Collapse speed</span><input id="speed" type="range" min="1" max="60" step="1" value="3"><output id="speed-out">3</output></label>
+    <label class="slider"><span>Grid size</span><input id="gridsize" type="range" min="32" max="96" step="8" value="48"><output id="gridsize-out">48</output></label>
+    <div class="toggles">
+      <button id="entropy-overlay" aria-pressed="false" type="button">Entropy heat</button>
+      <button id="ghost" aria-pressed="true" type="button">Superposition</button>
+      <button id="notes-toggle" aria-pressed="false" type="button">Notes</button>
+    </div>
+  </section>
+  <aside class="hud telemetry" aria-label="Synthesis telemetry">
+    <div><span>collapsed</span><b id="collapsed">0 / 4096</b></div>
+    <div><span>patterns</span><b id="patterns">—</b></div>
+    <div><span>restarts</span><b id="restarts">0</b></div>
+    <div><span>propagated bans</span><b id="bans">0</b></div>
+    <div><span>elapsed</span><b id="elapsed">0.0s</b></div>
+  </aside>
+  <aside class="hud notes" id="notes" hidden>
+    <p class="eyebrow">Algorithm notes</p>
+    <h2>Overlapping model WFC</h2>
+    <ul>
+      <li>The sample bitmap is decomposed into every toroidal N×N patch, augmented with rotations and reflections, deduplicated and frequency-weighted — the input statistics the output must locally reproduce.</li>
+      <li>Adjacency rules are exact: pattern B may sit beside pattern A only when their overlapping N−1 edge pixels agree. There are no hand-authored rules.</li>
+      <li>Each collapse picks the minimum Shannon-entropy cell (with tiny noise for tie-breaking), chooses a weighted-random pattern, then propagates: banned patterns remove support counts in neighbors, and any pattern losing all support is banned in cascade.</li>
+      <li>Undecided cells render as the weighted average of their possible center pixels — the blurry superposition you see sharpening into structure. Enable entropy heat to see the collapse front.</li>
+      <li>Contradictions are real and expected: some seeds dead-end. The lab counts them and reseeds automatically, which is exactly what production WFC pipelines do.</li>
+      <li>Click any undecided cell to force it as the next collapse point — the wave reorganizes around your intervention.</li>
+    </ul>
+    <p class="keys">Space pause · R new seed · F finish · E entropy heat</p>
+  </aside>
+  <div class="hint">Click an undecided cell to collapse it next</div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
