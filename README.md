@@ -1,6 +1,6 @@
 # Neonstudio28 Portfolio Site
 
-Static interactive portfolio experiments. The current flagship piece is **Yokocho: Rain Study**, a real-time procedural Tokyo alley built with Three.js, custom shaders, procedural signage, weather systems, spatialized WebAudio, a timed delivery mini-game, and performance scaling. The collection also includes **Kinesis**, an inspectable marble-machine simulation, **Stride**, a hexapod gait laboratory, and **Rain Console**, a generative WebAudio instrument, **Gravity Lab**, a real-time N-body orbital mechanics simulator, **Alluvial**, a hydraulic erosion terrain sculptor, and **Tessell**, a wave-function-collapse synthesis lab.
+Static interactive portfolio experiments. The current flagship piece is **Yokocho: Rain Study**, a real-time procedural Tokyo alley built with Three.js, custom shaders, procedural signage, weather systems, spatialized WebAudio, a timed delivery mini-game, and performance scaling. The collection also includes **Kinesis**, an inspectable marble-machine simulation, **Stride**, a hexapod gait laboratory, and **Rain Console**, a generative WebAudio instrument, **Gravity Lab**, a real-time N-body orbital mechanics simulator, **Alluvial**, a hydraulic erosion terrain sculptor, **Tessell**, a wave-function-collapse synthesis lab, and **Tidal Fidelity**, a survival-logistics RTS.
 
 ## Run locally
 
@@ -15,6 +15,7 @@ python -m http.server 4174 --bind 127.0.0.1
 - Gravity Lab orbital simulator: http://127.0.0.1:4174/gravity/
 - Alluvial erosion sculptor: http://127.0.0.1:4174/alluvial/
 - Tessell WFC synthesis lab: http://127.0.0.1:4174/tessell/
+- Tidal Fidelity survival RTS: http://127.0.0.1:4174/tidal-fidelity/
 - Catalina desktop portfolio: http://127.0.0.1:4174/catalina/
 - Earlier balcony experiment: http://127.0.0.1:4174/balcony-test/
 
@@ -28,7 +29,7 @@ With the static server running and Chrome exposing its CDP endpoint, run:
 node tools/validate-portfolio.mjs
 ```
 
-The harness checks the landing grid and boots Yokocho, Kinesis, Stride, Rain Console, Gravity Lab, Alluvial, Tessell, and Catalina in real browser tabs. It exercises key controls, captures screenshots, watches for console/page errors, and writes `validation-output/report.json`. Generated validation output is gitignored.
+The harness checks the landing grid and boots Yokocho, Kinesis, Stride, Rain Console, Gravity Lab, Alluvial, Tessell, Tidal Fidelity, and Catalina in real browser tabs. It exercises key controls, captures screenshots, watches for console/page errors, and writes `validation-output/report.json`. Generated validation output is gitignored.
 
 ### Gravity Lab notes
 

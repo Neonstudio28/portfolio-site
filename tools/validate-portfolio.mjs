@@ -75,7 +75,7 @@ async function validateLanding() {
   await wait(1200);
   const data = await evaluate(page, `(()=>({cards:[...document.querySelectorAll('.project-card')].map(a=>({href:a.getAttribute('href'),title:a.querySelector('h3')?.textContent,image:getComputedStyle(a).backgroundImage.includes('url')})),hero:document.querySelector('h1')?.textContent}))()`);
   const result = { page: 'landing', checks: [], events: page.events, screenshot: await shot(page, 'landing') };
-  check(result, 'nine project cards render', data.cards.length >= 9, { count: data.cards.length });
+  check(result, 'ten project cards render', data.cards.length >= 10, { count: data.cards.length });
   check(result, 'all new artifact links present', ['yokocho/','kinesis/','stride/','rain-console/','gravity/','alluvial/','tessell/'].every((href) => data.cards.some((card) => card.href === href || card.href === '/' + href)), data.cards);
   check(result, 'visual thumbnails assigned', data.cards.filter((card) => card.image).length >= 4, data.cards);
   await closePage(page);
@@ -221,6 +221,41 @@ async function validateTessell() {
   return result;
 }
 
+async function validateTidal() {
+  const page = await openPage(`${base}/tidal-fidelity/`);
+  await wait(3000);
+  const data = await evaluate(page, `(async()=>{
+    const tf=window.__tf; if(!tf) return {err:'no tf'};
+    document.getElementById('launch').click();
+    await new Promise(r=>setTimeout(r,1200));
+    const boot=tf.getStats();
+    const nodes=tf.nodes(); const sc=nodes.find(n=>n.kind==='scrap');
+    tf.teleport(sc.x,sc.z);
+    await new Promise(r=>setTimeout(r,2500));
+    const mined=tf.getStats();
+    tf.teleport(0,2);
+    await new Promise(r=>setTimeout(r,1200));
+    const deposited=tf.getStats();
+    tf.give('scrap',200);tf.give('magnetite',50);tf.give('copper',50);
+    await new Promise(r=>setTimeout(r,1500));
+    document.querySelector('[data-build="worker"]').click();
+    document.querySelector('[data-build="turret"]').click();
+    await new Promise(r=>setTimeout(r,1500));
+    return {boot,mined,deposited,after:tf.getStats()};
+  })()`, true);
+  const result = { page: 'tidal-fidelity', checks: [], events: page.events, screenshot: await shot(page, 'tidal') };
+  check(result, 'debug api present', !data.err, data.err);
+  check(result, 'game enters run phase', data.boot.phase === 'run', { phase: data.boot.phase });
+  check(result, 'mining fills cargo', data.mined.cargo.scrap > 0.5, { cargo: data.mined.cargo.scrap });
+  check(result, 'deposit moves scrap to resources', data.deposited.resources.scrap > 0.5 && data.deposited.cargo.scrap === 0, { res: data.deposited.resources.scrap });
+  check(result, 'quota deposit tracked', data.deposited.deposited > 0, { deposited: data.deposited.deposited });
+  check(result, 'building construction works', data.after.workers >= 1 && data.after.turrets >= 1, { w: data.after.workers, t: data.after.turrets });
+  check(result, 'tide wheel advances', data.after.tide !== data.boot.tide, { t0: data.boot.tide, t1: data.after.tide });
+  check(result, 'errors absent', page.events.length === 0, page.events);
+  await closePage(page);
+  return result;
+}
+
 async function validateCatalina() {
   const page = await openPage(`${base}/catalina/`);
   await wait(1800);
@@ -235,7 +270,7 @@ async function validateCatalina() {
 await fs.mkdir(outDir, { recursive: true });
 const started = new Date().toISOString();
 const results = [];
-for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateAlluvial, validateTessell, validateCatalina]) {
+for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateAlluvial, validateTessell, validateTidal, validateCatalina]) {
   try {
     results.push(await validate());
   } catch (error) {
