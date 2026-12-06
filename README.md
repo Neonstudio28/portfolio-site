@@ -1,9 +1,14 @@
-# portfolio-site
+# Neonstudio28 Portfolio Site
 
-Interactive Tokyo balcony portfolio scene with an embedded macOS Catalina laptop interface.
+Static interactive portfolio experiments. The current flagship piece is **Yokocho: Rain Study**, a real-time procedural Tokyo alley built with Three.js, custom shaders, procedural signage, weather systems, spatialized WebAudio, and performance scaling.
 
-Serve statically from the repository root, then open `/balcony-test/`:
+## Run locally
 
 ```bash
-python3 -m http.server 4174 --bind 127.0.0.1
+python -m http.server 4174 --bind 127.0.0.1
 ```
+
+- Flagship: http://127.0.0.1:4174/yokocho/
+- Earlier balcony experiment: http://127.0.0.1:4174/balcony-test/
+
+No build step is required; Three.js modules are vendored for deterministic static deployment.
