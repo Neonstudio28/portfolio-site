@@ -1,7 +1,7 @@
 // Cartographer — procedural fantasy atlas generator.
 // Pipeline: fbm heightfield + island falloff → hydraulic erosion → river/water
 // analysis → biome classification → settlement placement → parchment rendering.
-import { mulberry32, fbm, Terrain } from '../../alluvial/src/erosion.js';
+import { mulberry32, fbm, ridged, Terrain } from '../../alluvial/src/erosion.js';
 
 const SIZE = 220;
 const canvas = document.getElementById('map');
@@ -41,6 +41,7 @@ function generateWorld(seed, seaLevel, rainfall) {
   // base heightfield: two octaves of fbm at different scales + island falloff
   const base = fbm(SIZE, seed, 5, 2.2);
   const detail = fbm(SIZE, seed + 31, 4, 6);
+  const ridge = ridged(SIZE, seed + 53, 4, 2.6);
   const height = new Float32Array(SIZE * SIZE);
   for (let y = 0; y < SIZE; y++) {
     for (let x = 0; x < SIZE; x++) {
@@ -48,7 +49,9 @@ function generateWorld(seed, seaLevel, rainfall) {
       const nx = x / SIZE - 0.5, ny = y / SIZE - 0.5;
       const d = Math.sqrt(nx * nx + ny * ny) * 1.42;
       const fall = Math.max(0, 1 - d * d);
-      height[i] = Math.max(0, Math.min(1.2, (base[i] * 0.72 + detail[i] * 0.28) * fall * 1.25));
+      // ridged noise concentrated near the interior guarantees a mountainous spine
+      const spine = Math.max(0, ridge[i] - 0.45) * fall * 0.9;
+      height[i] = Math.max(0, Math.min(1.2, (base[i] * 0.72 + detail[i] * 0.28) * fall * 1.1 + spine));
     }
   }
   // erosion pass — reuse the alluvial droplet engine
@@ -373,18 +376,21 @@ function renderAtlas(w) {
     c.stroke();
   }
 
+  // settlement markers always drawn
+  for (const s of w.settlements) {
+    const px = s.x * cell, py = s.y * cell;
+    c.fillStyle = '#3a2a18';
+    c.beginPath();
+    if (s.city) {
+      c.rect(px - 3.4, py - 3.4, 6.8, 6.8);
+    } else {
+      c.arc(px, py, 3.1, 0, Math.PI * 2);
+    }
+    c.fill();
+  }
   if (state.labels) {
-    // settlements
     for (const s of w.settlements) {
       const px = s.x * cell, py = s.y * cell;
-      c.fillStyle = '#3a2a18';
-      c.beginPath();
-      if (s.city) {
-        c.rect(px - 3.4, py - 3.4, 6.8, 6.8);
-      } else {
-        c.arc(px, py, 3.1, 0, Math.PI * 2);
-      }
-      c.fill();
       c.font = `${s.city ? '600 17px' : '400 14px'} 'IM Fell English', serif`;
       c.fillStyle = 'rgba(42,28,14,0.92)';
       c.textAlign = 'center';
@@ -396,10 +402,22 @@ function renderAtlas(w) {
     for (const r of w.regions) {
       c.fillText(r.name, r.x * cell, r.y * cell);
     }
-    // ocean label
-    c.font = "italic 400 24px 'IM Fell English', serif";
-    c.fillStyle = 'rgba(60,90,110,0.5)';
-    c.fillText('The Hollow Sea', 512, 120 + rand() * 60);
+    // ocean label — placed in the largest deep-water region, not fixed
+    {
+      let bestX = 512 / cell, bestY = 120 / cell, bestDepth = -1;
+      for (let gy = 10; gy < S - 10; gy += 6) {
+        for (let gx = 10; gx < S - 10; gx += 6) {
+          const gi2 = gy * S + gx;
+          if (w.height[gi2] >= w.seaLevel) continue;
+          // depth + distance from land score
+          const depth = w.seaLevel - w.height[gi2];
+          if (depth > bestDepth) { bestDepth = depth; bestX = gx; bestY = gy; }
+        }
+      }
+      c.font = "italic 400 24px 'IM Fell English', serif";
+      c.fillStyle = 'rgba(60,90,110,0.55)';
+      c.fillText('The Hollow Sea', bestX * cell, bestY * cell);
+    }
   }
 
   // compass rose
