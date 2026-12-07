@@ -75,7 +75,7 @@ async function validateLanding() {
   await wait(1200);
   const data = await evaluate(page, `(()=>({cards:[...document.querySelectorAll('.project-card')].map(a=>({href:a.getAttribute('href'),title:a.querySelector('h3')?.textContent,image:getComputedStyle(a).backgroundImage.includes('url')})),hero:document.querySelector('h1')?.textContent}))()`);
   const result = { page: 'landing', checks: [], events: page.events, screenshot: await shot(page, 'landing') };
-  check(result, 'twelve project cards render', data.cards.length >= 12, { count: data.cards.length });
+  check(result, 'twelve project cards render', data.cards.length >= 13, { count: data.cards.length });
   check(result, 'all new artifact links present', ['yokocho/','kinesis/','stride/','rain-console/','gravity/','alluvial/','tessell/'].every((href) => data.cards.some((card) => card.href === href || card.href === '/' + href)), data.cards);
   check(result, 'visual thumbnails assigned', data.cards.filter((card) => card.image).length >= 4, data.cards);
   await closePage(page);
@@ -310,6 +310,30 @@ async function validateCartographer() {
   return result;
 }
 
+async function validatePhysarum() {
+  const page = await openPage(`${base}/physarum/`);
+  await wait(2500);
+  const data = await evaluate(page, `(async()=>{
+    const p=window.__physarum; if(!p) return {err:'no api'};
+    p.pause(true);
+    p.tick(500);
+    const stats=p.getStats();
+    p.applyPreset('ring');
+    const presetSwitched=p.getStats().preset==='ring';
+    p.applyPreset('tokyo');
+    return {stats,presetSwitched};
+  })()`, true);
+  const result = { page: 'physarum', checks: [], events: page.events, screenshot: await shot(page, 'physarum') };
+  check(result, 'debug api present', !data.err, data.err);
+  check(result, 'simulation advances', data.stats && data.stats.steps >= 500, { steps: data.stats && data.stats.steps });
+  check(result, 'trail network forms', data.stats && data.stats.trailMass > 50000, { mass: data.stats && Math.round(data.stats.trailMass) });
+  check(result, 'food sources connect', data.stats && data.stats.connectivity.connected >= 3, { connectivity: data.stats && data.stats.connectivity });
+  check(result, 'presets switch', data.presetSwitched === true, {});
+  check(result, 'errors absent', page.events.length === 0, page.events);
+  await closePage(page);
+  return result;
+}
+
 async function validateCatalina() {
   const page = await openPage(`${base}/catalina/`);
   await wait(1800);
@@ -324,7 +348,7 @@ async function validateCatalina() {
 await fs.mkdir(outDir, { recursive: true });
 const started = new Date().toISOString();
 const results = [];
-for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateAlluvial, validateTessell, validateTidal, validateVerdant, validateCartographer, validateCatalina]) {
+for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateAlluvial, validateTessell, validateTidal, validateVerdant, validateCartographer, validatePhysarum, validateCatalina]) {
   try {
     results.push(await validate());
   } catch (error) {
