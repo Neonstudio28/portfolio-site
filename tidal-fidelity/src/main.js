@@ -193,7 +193,7 @@ function nearHub() { return Math.hypot(drone.position.x, drone.position.z) < 9.5
 // ---------- buildings ----------
 function makeDroneBot(color) {
   const g = new THREE.Group();
-  const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5 }));
+  const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 0), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5 }));
   b.scale.y = 0.6;
   g.add(b);
   return g;
@@ -216,7 +216,7 @@ document.querySelectorAll('[data-build]').forEach(btn => btn.addEventListener('c
     const a = (n / 6) * Math.PI * 2 + 0.5;
     const mesh = new THREE.Group();
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 1.4, 6), new THREE.MeshStandardMaterial({ color: 0x4a5c6c, roughness: 0.5 }));
-    base.position.y = 0.7;
+    base.position.y = 0.7; mesh.scale.setScalar(1.35);
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 1.1), new THREE.MeshStandardMaterial({ color: 0x37e0c8, emissive: 0x18a894, emissiveIntensity: 0.8 }));
     head.position.y = 1.6;
     mesh.add(base, head);
@@ -241,7 +241,7 @@ function spawnCrab() {
   const a = Math.random() * Math.PI * 2;
   const r = WORLD / 2 - 2;
   const mesh = new THREE.Group();
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.85, 8, 6), new THREE.MeshStandardMaterial({ color: 0xb84a3a, roughness: 0.7, emissive: 0x5a1408, emissiveIntensity: 0.5 }));
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(1.15, 8, 6), new THREE.MeshStandardMaterial({ color: 0xb84a3a, roughness: 0.7, emissive: 0x5a1408, emissiveIntensity: 0.5 }));
   shell.scale.set(1.2, 0.6, 1);
   shell.position.y = 0.6;
   const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffe08a }));
@@ -303,6 +303,7 @@ function updateHud() {
   const s = Math.max(0, Math.floor(game.tidePeriod - game.tideT % game.tidePeriod));
   $('tide-clock').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   document.querySelectorAll('[data-build]').forEach(b => { b.disabled = !canAfford(COSTS[b.dataset.build]) || !nearHub(); });
+  $('build-hint').textContent = nearHub() ? 'at hub — fabrication online' : 'return to hub to fabricate';
 }
 
 // ---------- main loop ----------
@@ -323,7 +324,7 @@ function tick() {
     audio.setTide(game.tide);
 
     if (game.tide > 0.62 && state.crabsSpawned < game.round + (game.round > 1 ? 1 : 0) && Math.random() < dt * 0.45) spawnCrab();
-    if (game.tide < 0.3) { state.crabsSpawned = 0; for (let i = state.crabs.length - 1; i >= 0; i--) { scene.remove(state.crabs[i].mesh); state.crabs.splice(i, 1); } }
+    if (game.tide < 0.42) state.crabsSpawned = 0;
 
     // player movement
     const sp = 8.5;
@@ -416,10 +417,10 @@ function tick() {
           t.cd = 0.55;
           best.hp -= 7;
           audio.zap();
-          const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), new THREE.MeshBasicMaterial({ color: 0x7df8e8 }));
+          const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 8), new THREE.MeshBasicMaterial({ color: 0x9ffcf0, fog: false }));
           bolt.position.copy(t.head.getWorldPosition(new THREE.Vector3()));
           scene.add(bolt);
-          state.bolts.push({ mesh: bolt, target: best, life: 0.25 });
+          state.bolts.push({ mesh: bolt, target: best, life: 0.34 });
         }
       }
     }
@@ -445,7 +446,12 @@ function tick() {
       for (const wl of state.walls) { const d = c.mesh.position.distanceTo(wl.mesh.position); if (d < wd) { wd = d; wall = wl; } }
       const dh = Math.hypot(c.mesh.position.x, c.mesh.position.z);
       if (wall && wd < 4 && dh < 13) { target = wall; tx = wall.mesh.position.x; tz = wall.mesh.position.z; }
-      const dx = tx - c.mesh.position.x, dz = tz - c.mesh.position.z, d = Math.hypot(dx, dz) || 1;
+      let dx = tx - c.mesh.position.x, dz = tz - c.mesh.position.z, d = Math.hypot(dx, dz) || 1;
+      if (game.tide < 0.42 && !target) {
+        const dd = Math.hypot(c.mesh.position.x, c.mesh.position.z) || 1;
+        dx = c.mesh.position.x / dd; dz = c.mesh.position.z / dd; d = 99;
+        if (dd > WORLD / 2 - 3) { scene.remove(c.mesh); state.crabs.splice(i, 1); continue; }
+      }
       const arrive = target ? 1.6 : 7.2;
       if (d > arrive) { c.mesh.position.x += dx / d * c.speed * dt; c.mesh.position.z += dz / d * c.speed * dt; }
       else {
