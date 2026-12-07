@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verdant — procedural botany studio</title>
+<meta name="description" content="Parametric L-system trees with shader-driven wind, growth animation, seasons and species presets — generated live in WebGL.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23081208'/%3E%3Cpath d='M32 52V30M32 30q-10-4-14-14M32 30q10-4 14-14M32 38q-7-2-10-9M32 38q7-2 10-9' stroke='%2358d858' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+<script type="importmap">{"imports":{"three":"../yokocho/vendor/three/three.module.js","three/addons/postprocessing/":"../yokocho/vendor/three/postprocessing/","three/addons/shaders/":"../yokocho/vendor/three/shaders/"}}</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="panel left">
+  <div class="kicker">PROCEDURAL BOTANY</div>
+  <h1>Verdant</h1>
+  <p class="lede">Parametric trees grown branch by branch — Honda-model branching, tropism, taper ratios, phyllotaxis leaf scatter, wind bending in the vertex shader, and a season wheel that repaints the canopy live.</p>
+  <div class="species" id="species"></div>
+</div>
+
+<div class="panel right" id="telemetry">
+  <div class="row"><span>branches</span><b id="t-branches">—</b></div>
+  <div class="row"><span>leaves</span><b id="t-leaves">—</b></div>
+  <div class="row"><span>depth</span><b id="t-depth">—</b></div>
+  <div class="row"><span>seed</span><b id="t-seed">—</b></div>
+  <div class="row"><span>draw calls</span><b id="t-draws">—</b></div>
+</div>
+
+<div class="panel controls">
+  <div class="ctl"><label>growth</label><input id="growth" type="range" min="0" max="100" value="100"><output id="growth-out">100%</output></div>
+  <div class="ctl"><label>wind</label><input id="wind" type="range" min="0" max="100" value="35"><output id="wind-out">35%</output></div>
+  <div class="ctl"><label>season</label><input id="season" type="range" min="0" max="100" value="15"><output id="season-out">spring</output></div>
+  <div class="btnrow">
+    <button id="regrow">regrow</button>
+    <button id="reseed">new seed</button>
+    <button id="sway" class="on">sway</button>
+  </div>
+</div>
+
+<div class="hint">drag to orbit · scroll to zoom · <b>g</b> grows from seedling</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
