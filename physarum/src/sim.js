@@ -124,7 +124,7 @@ export class Physarum {
       for (let xx = x0; xx <= x1; xx++) {
         if (Math.hypot(xx - x, yy - y) <= r) {
           const i = yy * this.w + xx;
-          this.food[i] = 0; this.hazard[i] = 0; this.attract[i] = 0;
+          this.food[i] = 0; this.hazard[i] = 0; this.attract[i] = 0; this.trail[i] = 0;
         }
       }
     }
@@ -135,8 +135,10 @@ export class Physarum {
     const sx = Math.min(this.w - 1, Math.max(0, Math.round(x + Math.cos(angle) * dist)));
     const sy = Math.min(this.h - 1, Math.max(0, Math.round(y + Math.sin(angle) * dist)));
     const i = sy * this.w + sx;
-    // food attractant halo pulls from afar; hazard repels
-    return this.trail[i] + this.attract[i] * this.params.foodPull * 8 - this.hazard[i] * 30;
+    // food attractant halo pulls from afar; hazard repels; dish edge repels
+    const edge = Math.min(sx, sy, this.w - 1 - sx, this.h - 1 - sy);
+    const edgeRepel = edge < 6 ? (6 - edge) * 9 : 0;
+    return this.trail[i] + this.attract[i] * this.params.foodPull * 8 - this.hazard[i] * 30 - edgeRepel;
   }
 
   tick() {
@@ -167,10 +169,10 @@ export class Physarum {
       x += Math.cos(hd) * p.stepSize;
       y += Math.sin(hd) * p.stepSize;
       // reflect off arena walls — bounded like the real experiment dish
-      if (x < 1) { x = 1; hd = Math.PI - hd; }
-      else if (x >= w - 1) { x = w - 1.01; hd = Math.PI - hd; }
-      if (y < 1) { y = 1; hd = -hd; }
-      else if (y >= h - 1) { y = h - 1.01; hd = -hd; }
+      if (x < 1) { x = 1; hd = Math.PI - hd + (Math.random() - 0.5) * 1.2; }
+      else if (x >= w - 1) { x = w - 1.01; hd = Math.PI - hd + (Math.random() - 0.5) * 1.2; }
+      if (y < 1) { y = 1; hd = -hd + (Math.random() - 0.5) * 1.2; }
+      else if (y >= h - 1) { y = h - 1.01; hd = -hd + (Math.random() - 0.5) * 1.2; }
       ax[i] = x; ay[i] = y; ah[i] = hd;
       const di = (y | 0) * w + (x | 0);
       trail[di] += p.deposit;
