@@ -40,3 +40,11 @@ Gravity Lab (`/gravity/`) integrates every body with fixed-step velocity Verlet 
 ## Agentic skills
 
 The [`skills/`](./skills/) directory contains three production-grade skills for AI agents building interactive web work — artifact architecture, CDP browser validation, and procedural WebAudio — distilled from measured lessons in this repo (draw-call forensics, trusted-input requirements, erosion brush artifacts, integrator energy behavior). They are written to be installed as agent skills but read fine as engineering notes.
+
+### Cartographer, Verdant, and Physarum notes
+
+Cartographer (`/cartographer/`) reuses the Alluvial erosion engine as a library: an fbm island heightfield with ridged-noise interior uplift is carved by tens of thousands of erosion droplets, rivers are traced over a blurred copy of the field (raw erosion output is full of micro-pits that trap steepest-descent walks), biomes classify by latitude/altitude/moisture, and settlements score sites by fresh water, coast, and flatness — inked onto parchment with generated names.
+
+Verdant (`/verdant/`) grows trees with leader/lateral branching architecture (the first child continues the leader; laterals whorl around it), per-vertex birth/flex attributes driving vertex-shader wind, seedling regrowth animation, and season uniforms that repaint or shed the canopy. Species share one shader program cache — keyed by species so uniforms never cross-contaminate.
+
+Physarum (`/physarum/`) recreates the Tokyo rail experiment (Tero et al., 2010): ~26k agents deposit pheromone, sense three points ahead, and steer toward the strongest gradient while the trail field diffuses and decays. Food sources project static long-range attractant halos — the strength that best reproduces city-linking behavior was found by parameter sweep (0.27 halo scale, ~71% food connectivity). Dish edges repel agents so networks don't rail along the border; erase cuts both food and trail.
