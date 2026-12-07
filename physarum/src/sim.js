@@ -20,6 +20,8 @@ export class Physarum {
     this.trail = new Float32Array(w * h);
     this.diffused = new Float32Array(w * h);
     this.food = new Float32Array(w * h);   // food amount per cell
+    this.attract = new Float32Array(w * h); // static long-range attractant halo
+    this.foodSources = [];                  // {x,y} placement centers
     this.hazard = new Float32Array(w * h); // salt — repellent
     this.params = {
       sensorAngle: 0.45,      // radians between sensors
@@ -66,6 +68,23 @@ export class Physarum {
         if (d <= r) this.food[yy * this.w + xx] = amount * (1 - d / (r + 1));
       }
     }
+    // long-range attractant halo so distant networks bend toward this source
+    const R = 42;
+    const hx0 = Math.max(0, Math.floor(x - R)), hx1 = Math.min(this.w - 1, Math.ceil(x + R));
+    const hy0 = Math.max(0, Math.floor(y - R)), hy1 = Math.min(this.h - 1, Math.ceil(y + R));
+    for (let yy = hy0; yy <= hy1; yy++) {
+      for (let xx = hx0; xx <= hx1; xx++) {
+        const d = Math.hypot(xx - x, yy - y);
+        if (d < R) {
+          const i = yy * this.w + xx;
+          const v = amount * (1 - d / R) * 0.09;
+          if (v > this.attract[i]) this.attract[i] = v;
+        }
+      }
+    }
+    if (!this.foodSources.some(f => Math.hypot(f.x - x, f.y - y) < 9)) {
+      this.foodSources.push({ x, y });
+    }
   }
 
   placeHazard(x, y, r = 8) {
@@ -90,8 +109,9 @@ export class Physarum {
         for (let x = 1; x < w - 1; x++) {
           const i = row + x;
           const avg = (src[i - 1] + src[i + 1] + src[i - w] + src[i + w] + src[i] * 2) / 6;
-          // attractant halo only grows outward, never exceeding the source peak
-          food[i] = Math.max(food[i], Math.min(avg * 0.55, food[i]));
+          // halo spreads outward with attenuation; eating erodes it but the
+          // source keeps re-seeding it while food remains
+          food[i] = Math.max(food[i], avg * 0.55);
         }
       }
     }
@@ -104,18 +124,19 @@ export class Physarum {
       for (let xx = x0; xx <= x1; xx++) {
         if (Math.hypot(xx - x, yy - y) <= r) {
           const i = yy * this.w + xx;
-          this.food[i] = 0; this.hazard[i] = 0;
+          this.food[i] = 0; this.hazard[i] = 0; this.attract[i] = 0;
         }
       }
     }
+    this.foodSources = this.foodSources.filter(f => Math.hypot(f.x - x, f.y - y) > r);
   }
 
   sense(x, y, angle, dist) {
     const sx = Math.min(this.w - 1, Math.max(0, Math.round(x + Math.cos(angle) * dist)));
     const sy = Math.min(this.h - 1, Math.max(0, Math.round(y + Math.sin(angle) * dist)));
     const i = sy * this.w + sx;
-    // food attracts strongly; hazard repels
-    return this.trail[i] + this.food[i] * this.params.foodPull * 8 - this.hazard[i] * 30;
+    // food attractant halo pulls from afar; hazard repels
+    return this.trail[i] + this.attract[i] * this.params.foodPull * 8 - this.hazard[i] * 30;
   }
 
   tick() {
@@ -182,7 +203,6 @@ export class Physarum {
         trail[i] = Math.min(255, (trail[i] * keep + blur * diff) * dec);
       }
     }
-    if ((this.steps & 7) === 0) this.diffuseFoodField(1);
     this.steps++;
   }
 
@@ -212,40 +232,20 @@ export class Physarum {
         }
       }
     }
-    // count food blobs: any food cell whose neighborhood touches the network
+    // count food sources touching the network
     let total = 0, connected = 0;
-    const foodVisited = new Uint8Array(w * h);
-    for (let i = 0; i < food.length; i++) {
-      if (food[i] > 0.5 && !foodVisited[i]) {
-        // flood-fill this food blob
-        const blob = [i];
-        foodVisited[i] = 1;
-        let touches = false;
-        const members = [i];
-        while (blob.length) {
-          const c = blob.pop();
-          const x = c % w, y = (c / w) | 0;
-          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-            const nx = (x + dx + w) % w, ny = (y + dy + h) % h;
-            const ni = ny * w + nx;
-            if (food[ni] > 0.5 && !foodVisited[ni]) {
-              foodVisited[ni] = 1; blob.push(ni); members.push(ni);
-            }
-          }
-        }
-        total++;
-        for (const m of members) {
-          const x = m % w, y = (m / w) | 0;
-          let hit = visited[m];
-          if (!hit) {
-            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [0, 2], [-2, 0], [0, -2]]) {
-              const nx = (x + dx + w) % w, ny = (y + dy + h) % h;
-              if (visited[ny * w + nx]) { hit = 1; break; }
-            }
-          }
-          if (hit) { connected++; break; }
+    for (const f of this.foodSources) {
+      total++;
+      let hit = false;
+      const fx = Math.round(f.x), fy = Math.round(f.y);
+      for (let dy = -5; dy <= 5 && !hit; dy++) {
+        for (let dx = -5; dx <= 5 && !hit; dx++) {
+          const nx = fx + dx, ny = fy + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          if (visited[ny * w + nx]) hit = true;
         }
       }
+      if (hit) connected++;
     }
     return { connected, total, ratio: total ? connected / total : 0, networkMass: mass };
   }
