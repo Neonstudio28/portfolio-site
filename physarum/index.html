@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physarum — slime mold network laboratory</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">← portfolio</a>
+  <h1>Physarum</h1>
+  <p class="sub">slime mold network laboratory — the organism that redesigned Tokyo's railway</p>
+</header>
+
+<main>
+  <div class="stage">
+    <canvas id="bigview" width="1020" height="720"></canvas>
+    <canvas id="view" hidden></canvas>
+  </div>
+
+  <aside class="panel">
+    <section>
+      <h2>experiment</h2>
+      <div class="row buttons">
+        <button data-preset="tokyo" class="active">tokyo rail</button>
+        <button data-preset="ring">ring</button>
+        <button data-preset="grid">grid</button>
+        <button data-preset="random">random</button>
+        <button data-preset="clusters">clusters</button>
+      </div>
+      <div class="row buttons">
+        <button data-brush="food" class="active">food</button>
+        <button data-brush="hazard">salt</button>
+        <button data-brush="erase">erase</button>
+        <button data-brush="inoculate">inoculate</button>
+      </div>
+      <div class="row buttons">
+        <button id="pause">pause</button>
+        <button id="step">step</button>
+        <button id="reset">reset</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>organism</h2>
+      <label>sensor angle <span id="sensorAngle-v">0.45</span>
+        <input type="range" id="sensorAngle" min="0.1" max="1.4" step="0.05" value="0.45">
+      </label>
+      <label>turn angle <span id="turnAngle-v">0.45</span>
+        <input type="range" id="turnAngle" min="0.1" max="1.4" step="0.05" value="0.45">
+      </label>
+      <label>decay <span id="decay-v">0.965</span>
+        <input type="range" id="decay" min="0.90" max="0.995" step="0.005" value="0.965">
+      </label>
+      <label>diffusion <span id="diffusion-v">0.65</span>
+        <input type="range" id="diffusion" min="0.2" max="1" step="0.05" value="0.65">
+      </label>
+      <label>speed <span id="speed-v">2</span>
+        <input type="range" id="speed" min="1" max="8" step="1" value="2">
+      </label>
+      <label>brush size <span id="brushSize-v">5</span>
+        <input type="range" id="brushSize" min="2" max="16" step="1" value="5">
+      </label>
+      <label class="check"><input type="checkbox" id="agentsVisible"> show agents</label>
+    </section>
+
+    <section>
+      <h2>network analysis</h2>
+      <div class="metric"><span>food connected</span><b id="m-conn">—</b></div>
+      <div class="metric"><span>network mass</span><b id="m-mass">—</b></div>
+      <div class="metric"><span>sim steps</span><b id="m-steps">0</b></div>
+      <div class="metric"><span>fps</span><b id="fps">—</b></div>
+      <canvas id="hist" width="260" height="54"></canvas>
+      <p class="note">connectivity: share of food sources joined into the main trail network</p>
+    </section>
+
+    <section class="about">
+      <h2>about</h2>
+      <p>In 2010, Tero et al. placed oat flakes at the locations of cities around Tokyo and let <i>Physarum polycephalum</i> grow between them. The slime self-organized into a network strikingly similar to the Tokyo rail system — comparable in efficiency, cost, and fault tolerance to decades of engineering.</p>
+      <p>This simulation uses the agent model: tens of thousands of agents deposit pheromone, sense three points ahead, and steer toward the strongest gradient. The trail field diffuses and decays each tick. Networks emerge, redundant links prune themselves, and salt repels growth — paint it in to reshape the network.</p>
+    </section>
+  </aside>
+</main>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
