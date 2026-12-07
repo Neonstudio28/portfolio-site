@@ -8,14 +8,14 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.info.autoReset = false;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x071009);
-scene.fog = new THREE.FogExp2(0x071009, 0.016);
+scene.background = new THREE.Color(0x0a1810);
+scene.fog = new THREE.FogExp2(0x0a1810, 0.013);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 300);
 
 // lighting: soft studio
-scene.add(new THREE.HemisphereLight(0xbfd8c8, 0x1a2416, 1.1));
-const sun = new THREE.DirectionalLight(0xfff2d8, 1.6);
+scene.add(new THREE.HemisphereLight(0xcfe8d8, 0x222e1c, 1.55));
+const sun = new THREE.DirectionalLight(0xfff2d8, 2.1);
 sun.position.set(18, 30, 12);
 scene.add(sun);
 const rim = new THREE.DirectionalLight(0x88bbff, 0.5);
@@ -51,7 +51,7 @@ const SPECIES = {
   },
   pine: {
     label: 'pine', seed: 23,
-    depth: 8, baseLen: 3.0, lenRatio: 0.78, baseRad: 0.3, taper: 0.7,
+    depth: 7, baseLen: 3.0, lenRatio: 0.78, baseRad: 0.3, taper: 0.7,
     branches: 4, spread: 1.05, pitch: 1.15, pitchVar: 0.18, tropism: -0.05,
     leafEvery: 1, leafCount: 7, leafScale: 0.3, leafShape: 'needle',
     palette: { spring: [0.16, 0.4, 0.24], summer: [0.12, 0.36, 0.2], autumn: [0.14, 0.38, 0.2], winter: [0.2, 0.36, 0.24] },
@@ -97,10 +97,14 @@ function growTree(spec, seed) {
       scatterLeaves(end, depth, birth);
       return;
     }
-    // leaves along outer branch region
-    if (depth >= spec.depth - spec.leafEvery) scatterLeaves(end, depth, birth);
+    // leaves along outer branch region — spread along the segment
+    if (depth >= spec.depth - spec.leafEvery) {
+      scatterLeaves(end, depth, birth);
+      const mid = pos.clone().lerp(end, 0.55 + rand() * 0.3);
+      scatterLeaves(mid, depth, birth + 0.1);
+    }
 
-    const n = depth === 0 ? Math.max(2, spec.branches - 1) : spec.branches;
+    const n = depth === 0 ? Math.max(2, spec.branches - 1) : (depth < 2 ? spec.branches : 2);
     for (let i = 0; i < n; i++) {
       // rotate dir around a random perpendicular axis by pitch, plus twist around dir
       const axis = new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).cross(dir).normalize();
@@ -124,7 +128,7 @@ function growTree(spec, seed) {
   function scatterLeaves(at, depth, birth) {
     const c = spec.leafCount;
     for (let i = 0; i < c; i++) {
-      const off = new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(1.2);
+      const off = new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(1.9);
       leaves.push({
         pos: at.clone().add(off),
         rot: [rand() * Math.PI * 2, rand() * Math.PI * 2],
@@ -236,7 +240,7 @@ function injectTreeShaders(mat, isLeaf, evergreen) {
     }
     mat.userData.shader = sh;
   };
-  mat.customProgramCacheKey = () => 'tree' + (isLeaf ? 'leaf' + (evergreen ? 'ev' : '') : 'branch');
+  mat.customProgramCacheKey = () => 'tree' + (isLeaf ? 'leaf' + (evergreen ? 'ev' : '') : 'branch') + (mat.userData.speciesKey || '');
   return mat;
 }
 
@@ -270,6 +274,7 @@ function buildTree(specKey, seed) {
 
   const bg = buildBranchMesh(branches);
   const barkMat = new THREE.MeshStandardMaterial({ color: specKey === 'baobab' ? 0x8a7057 : 0x4a3828, roughness: 0.95 });
+  barkMat.userData.speciesKey = specKey;
   injectTreeShaders(barkMat, false, false);
   branchMesh = new THREE.Mesh(bg, barkMat);
   scene.add(branchMesh);
@@ -295,6 +300,7 @@ function buildTree(specKey, seed) {
   const leafMat = new THREE.MeshStandardMaterial({
     color: 0xffffff, roughness: 0.85, side: THREE.DoubleSide, transparent: false,
   });
+  leafMat.userData.speciesKey = specKey;
   injectTreeShaders(leafMat, true, !!spec.evergreen);
   // seasonal coloring injected in fragment via palette uniforms
   leafMat.onBeforeCompile = ((prev) => (sh) => {

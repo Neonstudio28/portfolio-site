@@ -75,7 +75,7 @@ async function validateLanding() {
   await wait(1200);
   const data = await evaluate(page, `(()=>({cards:[...document.querySelectorAll('.project-card')].map(a=>({href:a.getAttribute('href'),title:a.querySelector('h3')?.textContent,image:getComputedStyle(a).backgroundImage.includes('url')})),hero:document.querySelector('h1')?.textContent}))()`);
   const result = { page: 'landing', checks: [], events: page.events, screenshot: await shot(page, 'landing') };
-  check(result, 'ten project cards render', data.cards.length >= 10, { count: data.cards.length });
+  check(result, 'eleven project cards render', data.cards.length >= 11, { count: data.cards.length });
   check(result, 'all new artifact links present', ['yokocho/','kinesis/','stride/','rain-console/','gravity/','alluvial/','tessell/'].every((href) => data.cards.some((card) => card.href === href || card.href === '/' + href)), data.cards);
   check(result, 'visual thumbnails assigned', data.cards.filter((card) => card.image).length >= 4, data.cards);
   await closePage(page);
@@ -256,6 +256,36 @@ async function validateTidal() {
   return result;
 }
 
+async function validateVerdant() {
+  const page = await openPage(`${base}/verdant/`);
+  await wait(3500);
+  const data = await evaluate(page, `(async()=>{
+    const v=window.__verdant; if(!v) return {err:'no api'};
+    const before=v.getStats();
+    v.setSpecies('pine');
+    await new Promise(r=>setTimeout(r,800));
+    const pine=v.getStats();
+    v.setSpecies('sakura');
+    await new Promise(r=>setTimeout(r,800));
+    const sakura=v.getStats();
+    const s=document.getElementById('season'); s.value=55; s.dispatchEvent(new Event('input'));
+    const w=document.getElementById('wind'); w.value=80; w.dispatchEvent(new Event('input'));
+    document.getElementById('regrow').click();
+    await new Promise(r=>setTimeout(r,600));
+    return {before,pine,sakura,after:v.getStats()};
+  })()`, true);
+  const result = { page: 'verdant', checks: [], events: page.events, screenshot: await shot(page, 'verdant') };
+  check(result, 'debug api present', !data.err, data.err);
+  check(result, 'tree geometry generated', data.before.branches > 100 && data.before.leaves > 500, { b: data.before.branches, l: data.before.leaves });
+  check(result, 'species switching works', data.pine.species === 'pine' && data.sakura.species === 'sakura', {});
+  check(result, 'branch count bounded', data.pine.branches < 5000, { pine: data.pine.branches });
+  check(result, 'draw calls low', data.after.draws < 12, { draws: data.after.draws });
+  check(result, 'regrow resets growth', data.after.growth < 1, { growth: data.after.growth });
+  check(result, 'errors absent', page.events.length === 0, page.events);
+  await closePage(page);
+  return result;
+}
+
 async function validateCatalina() {
   const page = await openPage(`${base}/catalina/`);
   await wait(1800);
@@ -270,7 +300,7 @@ async function validateCatalina() {
 await fs.mkdir(outDir, { recursive: true });
 const started = new Date().toISOString();
 const results = [];
-for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateAlluvial, validateTessell, validateTidal, validateCatalina]) {
+for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateAlluvial, validateTessell, validateTidal, validateVerdant, validateCatalina]) {
   try {
     results.push(await validate());
   } catch (error) {
