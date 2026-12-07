@@ -26,11 +26,11 @@ export class Physarum {
       sensorDist: 9,          // px ahead
       turnAngle: 0.45,        // max turn per tick
       stepSize: 1.0,          // px per tick
-      deposit: 5.0,
+      deposit: 2.6,
       decay: 0.965,
       diffusion: 0.65,        // blend toward blurred
       agents: 30000,
-      foodPull: 0.6,          // how strongly food overrides trail sensing
+      foodPull: 2.2,          // how strongly food overrides trail sensing
       seed: 1,
     };
     Object.assign(this.params, opts);
@@ -75,6 +75,24 @@ export class Physarum {
       for (let xx = x0; xx <= x1; xx++) {
         const d = Math.hypot(xx - x, yy - y);
         if (d <= r) this.hazard[yy * this.w + xx] = Math.max(this.hazard[yy * this.w + xx], 1 - d / r);
+      }
+    }
+  }
+
+  // spread the food attractant a few cells outward so distant agents can
+  // pick up the gradient — cheap repeated small-radius blur on demand
+  diffuseFoodField(iterations = 1) {
+    const { w, h, food } = this;
+    for (let it = 0; it < iterations; it++) {
+      const src = Float32Array.from(food);
+      for (let y = 1; y < h - 1; y++) {
+        const row = y * w;
+        for (let x = 1; x < w - 1; x++) {
+          const i = row + x;
+          const avg = (src[i - 1] + src[i + 1] + src[i - w] + src[i + w] + src[i] * 2) / 6;
+          // attractant halo only grows outward, never exceeding the source peak
+          food[i] = Math.max(food[i], Math.min(avg * 0.55, food[i]));
+        }
       }
     }
   }
@@ -127,15 +145,17 @@ export class Physarum {
 
       x += Math.cos(hd) * p.stepSize;
       y += Math.sin(hd) * p.stepSize;
-      // wrap toroidally — agents can't escape
-      if (x < 0) x += w; else if (x >= w) x -= w;
-      if (y < 0) y += h; else if (y >= h) y -= h;
+      // reflect off arena walls — bounded like the real experiment dish
+      if (x < 1) { x = 1; hd = Math.PI - hd; }
+      else if (x >= w - 1) { x = w - 1.01; hd = Math.PI - hd; }
+      if (y < 1) { y = 1; hd = -hd; }
+      else if (y >= h - 1) { y = h - 1.01; hd = -hd; }
       ax[i] = x; ay[i] = y; ah[i] = hd;
       const di = (y | 0) * w + (x | 0);
       trail[di] += p.deposit;
       // eating: agents on food consume a little and deposit extra
       if (food[di] > 0.5) {
-        food[di] = Math.max(0, food[di] - 0.06);
+        food[di] = Math.max(0, food[di] - 0.012);
         trail[di] += p.deposit * 0.5;
       }
     }
@@ -162,6 +182,7 @@ export class Physarum {
         trail[i] = Math.min(255, (trail[i] * keep + blur * diff) * dec);
       }
     }
+    if ((this.steps & 7) === 0) this.diffuseFoodField(1);
     this.steps++;
   }
 
