@@ -205,6 +205,13 @@ document.getElementById('pause').addEventListener('click', e => {
 });
 document.getElementById('step').addEventListener('click', () => { sim.tick(); updateMetrics(true); });
 document.getElementById('reset').addEventListener('click', () => applyPreset(state.preset));
+document.getElementById('export').addEventListener('click', () => {
+  render();
+  const a = document.createElement('a');
+  a.download = `physarum-${state.preset}-${sim.steps}.png`;
+  a.href = big.toDataURL('image/png');
+  a.click();
+});
 
 // ---------- main loop ----------
 let fpsTime = performance.now(), frames = 0;
