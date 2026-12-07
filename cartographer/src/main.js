@@ -75,7 +75,7 @@ function generateWorld(seed, seaLevel, rainfall) {
 
   // moisture: base rainfall noise + proximity bonus from water/rivers
   const rainNoise = fbm(SIZE, seed + 101, 3, 3);
-  for (let i = 0; i < moisture.length; i++) moisture[i] = Math.min(1, rainNoise[i] * 0.75 + rainfall * 0.35);
+  for (let i = 0; i < moisture.length; i++) moisture[i] = Math.min(1, rainNoise[i] * 0.85 + rainfall * 0.18 - 0.08);
   // spread moisture near rivers (simple blur of flow signal)
   for (let pass = 0; pass < 2; pass++) {
     const src = new Float32Array(flowAcc);
@@ -115,8 +115,8 @@ function classifyBiomes(w) {
       else if (m < 0.3) b = BIOME.SAVANNA;
       else if (h > 0.62) b = BIOME.ROCK;
       else if (m > 0.72 && h < seaLevel + 0.06) b = BIOME.MARSH;
-      else if (m > 0.62) b = BIOME.DENSE_FOREST;
-      else if (m > 0.45) b = BIOME.FOREST;
+      else if (m > 0.68) b = BIOME.DENSE_FOREST;
+      else if (m > 0.5) b = BIOME.FOREST;
       else b = BIOME.GRASS;
       w.biome[i] = b;
     }
@@ -125,17 +125,36 @@ function classifyBiomes(w) {
 
 // rivers: walk downhill from high-flow seed cells
 function traceRivers(w, rand) {
-  const { height, flow, size, seaLevel } = w;
+  const { size, seaLevel } = w;
+  // smooth a copy of the heightfield for tracing — erosion micro-pits otherwise
+  // trap the downhill walk after a few steps
+  const height = new Float32Array(w.height);
+  for (let pass = 0; pass < 3; pass++) {
+    const src = new Float32Array(height);
+    for (let y = 1; y < size - 1; y++) for (let x = 1; x < size - 1; x++) {
+      const i = y * size + x;
+      height[i] = (src[i] * 2 + src[i-1] + src[i+1] + src[i-size] + src[i+size]) / 6;
+    }
+  }
   const candidates = [];
   for (let y = 4; y < size - 4; y += 3) {
     for (let x = 4; x < size - 4; x += 3) {
       const i = y * size + x;
-      if (height[i] > seaLevel + 0.12 && flow[i] > 0.55 && rand() < 0.4) candidates.push([x, y]);
+      if (height[i] > seaLevel + 0.1 && height[i] < 0.62) {
+        // prefer valley bottoms: lower than average of ring at distance 3
+        const i = y * size + x;
+        let ring = 0, cnt = 0;
+        for (const [dx, dy] of [[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,-2],[2,-2],[-2,2]]) {
+          const ni = (y+dy) * size + (x+dx);
+          if (ni >= 0 && ni < size*size) { ring += height[ni]; cnt++; }
+        }
+        if (cnt && height[i] < ring / cnt - 0.004) candidates.push([x, y]);
+      }
     }
   }
   candidates.sort(() => rand() - 0.5);
   const used = new Set();
-  for (const [sx, sy] of candidates.slice(0, 14)) {
+  for (const [sx, sy] of candidates.slice(0, 30)) {
     if (used.has(sx + ',' + sy)) continue;
     const path = [];
     let x = sx, y = sy, steps = 0;
@@ -156,7 +175,7 @@ function traceRivers(w, rand) {
       if (!best) break;
       [x, y] = best;
     }
-    if (path.length > 14) w.rivers.push(path);
+    if (path.length > 9) w.rivers.push(path);
   }
 }
 

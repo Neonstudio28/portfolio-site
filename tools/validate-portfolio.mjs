@@ -75,7 +75,7 @@ async function validateLanding() {
   await wait(1200);
   const data = await evaluate(page, `(()=>({cards:[...document.querySelectorAll('.project-card')].map(a=>({href:a.getAttribute('href'),title:a.querySelector('h3')?.textContent,image:getComputedStyle(a).backgroundImage.includes('url')})),hero:document.querySelector('h1')?.textContent}))()`);
   const result = { page: 'landing', checks: [], events: page.events, screenshot: await shot(page, 'landing') };
-  check(result, 'eleven project cards render', data.cards.length >= 11, { count: data.cards.length });
+  check(result, 'twelve project cards render', data.cards.length >= 12, { count: data.cards.length });
   check(result, 'all new artifact links present', ['yokocho/','kinesis/','stride/','rain-console/','gravity/','alluvial/','tessell/'].every((href) => data.cards.some((card) => card.href === href || card.href === '/' + href)), data.cards);
   check(result, 'visual thumbnails assigned', data.cards.filter((card) => card.image).length >= 4, data.cards);
   await closePage(page);
@@ -286,6 +286,30 @@ async function validateVerdant() {
   return result;
 }
 
+async function validateCartographer() {
+  const page = await openPage(`${base}/cartographer/`);
+  await wait(5000);
+  const data = await evaluate(page, `(async()=>{
+    const c=window.__cartographer; if(!c) return {err:'no api'};
+    const first=c.getStats();
+    const seedBefore=first.seed;
+    document.getElementById('regen').click();
+    await new Promise(r=>setTimeout(r,4500));
+    const second=c.getStats();
+    return {first,second,seedChanged:second.seed!==seedBefore};
+  })()`, true);
+  const result = { page: 'cartographer', checks: [], events: page.events, screenshot: await shot(page, 'cartographer') };
+  check(result, 'debug api present', !data.err, data.err);
+  check(result, 'world generated with rivers', data.first.rivers >= 4, { rivers: data.first.rivers });
+  check(result, 'settlements placed', data.first.settlements >= 4, { settlements: data.first.settlements });
+  check(result, 'biome variety exists', Object.keys(data.first.biomeCounts).length >= 5, { biomes: Object.keys(data.first.biomeCounts).length });
+  check(result, 'regeneration produces new seed', data.seedChanged, {});
+  check(result, 'new world also valid', data.second.rivers >= 2 && data.second.settlements >= 2, { rivers: data.second.rivers });
+  check(result, 'errors absent', page.events.length === 0, page.events);
+  await closePage(page);
+  return result;
+}
+
 async function validateCatalina() {
   const page = await openPage(`${base}/catalina/`);
   await wait(1800);
@@ -300,7 +324,7 @@ async function validateCatalina() {
 await fs.mkdir(outDir, { recursive: true });
 const started = new Date().toISOString();
 const results = [];
-for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateAlluvial, validateTessell, validateTidal, validateVerdant, validateCatalina]) {
+for (const validate of [validateLanding, validateYokocho, validateKinesis, validateStride, validateRainConsole, validateGravity, validateAlluvial, validateTessell, validateTidal, validateVerdant, validateCartographer, validateCatalina]) {
   try {
     results.push(await validate());
   } catch (error) {
