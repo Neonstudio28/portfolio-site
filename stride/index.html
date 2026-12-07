@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stride — Hexapod Gait Lab</title>
+  <meta name="description" content="A real-time hexapod locomotion lab with analytical leg IK, adaptive stepping, gait presets, terrain following and motion telemetry.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080d'/%3E%3Cellipse cx='32' cy='32' rx='13' ry='9' fill='%23ff8a3d'/%3E%3Cpath d='M19 28 7 18M19 35 6 42M45 28l12-10M45 35l13 7' stroke='%2376e7ff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">{"imports":{"three":"../yokocho/vendor/three/three.module.js","three/addons/postprocessing/":"../yokocho/vendor/three/postprocessing/","three/addons/shaders/":"../yokocho/vendor/three/shaders/"}}</script>
+</head>
+<body>
+<main id="app">
+  <canvas id="stage" aria-label="3D hexapod gait simulation"></canvas>
+  <section class="hud title-card">
+    <p class="eyebrow">Stride / gait laboratory</p>
+    <h1>Locomotion you can inspect.</h1>
+    <p>A hexapod test rig driven by analytical leg IK, alternating footstep state machines, terrain adaptation and live phase telemetry.</p>
+  </section>
+  <section class="hud controls" aria-label="Gait controls">
+    <div class="row three">
+      <button id="power" class="on" type="button">Running</button>
+      <button id="sound" type="button" aria-pressed="false">Sound</button>
+      <button id="autopilot" type="button" aria-pressed="true">Autopilot</button>
+    </div>
+    <div class="row three" id="gaits">
+      <button data-gait="tripod" class="active" type="button">Tripod</button>
+      <button data-gait="ripple" type="button">Ripple</button>
+      <button data-gait="wave" type="button">Wave</button>
+    </div>
+    <label class="slider"><span>Speed</span><input id="speed" type="range" min="0.35" max="1.8" step="0.01" value="1"><output id="speed-out">1.00×</output></label>
+    <label class="slider"><span>Height</span><input id="height" type="range" min="0.52" max="1.05" step="0.01" value="0.78"><output id="height-out">0.78m</output></label>
+    <div class="row four">
+      <button class="cam active" data-mode="orbit" type="button">Orbit</button>
+      <button class="cam" data-mode="follow" type="button">Follow</button>
+      <button class="cam" data-mode="side" type="button">Side</button>
+      <button class="cam" data-mode="top" type="button">Top</button>
+    </div>
+    <div class="row three">
+      <button id="skeleton" type="button" aria-pressed="false">Skeleton</button>
+      <button id="notes-toggle" type="button" aria-pressed="false">Notes</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </section>
+  <aside class="hud telemetry">
+    <div class="tele-row"><span>gait</span><b id="gait-out">tripod</b></div>
+    <div class="tele-row"><span>velocity</span><b id="vel-out">0.00m/s</b></div>
+    <div class="tele-row"><span>steps</span><b id="steps-out">0</b></div>
+    <div class="tele-row"><span>draw</span><b id="draw-out">—</b></div>
+    <canvas id="phase" width="260" height="116" aria-label="Leg phase diagram"></canvas>
+  </aside>
+  <aside class="hud notes" id="notes" hidden>
+    <p class="eyebrow">Technical notes</p>
+    <h2>Closed-form locomotion</h2>
+    <ul>
+      <li>Each leg uses a yaw–pitch–pitch abstraction: hip yaw in the horizontal plane, then a two-link law-of-cosines solve for femur and tibia.</li>
+      <li>Feet are controlled as world-space targets. Stance feet stay planted while the body translates; transfer feet follow lifted smoothstep arcs.</li>
+      <li>Tripod, ripple, and wave presets redistribute leg phase offsets rather than swapping canned animations.</li>
+      <li>Body pitch and roll are estimated from terrain samples, while foot targets use the same height field as the rendered mesh.</li>
+      <li>The phase diagram is drawn from live leg state, not keyframes; orange means transfer, cyan means stance.</li>
+    </ul>
+    <p class="keys">WASD move · Space pause · 1–4 cameras · G gait · K skeleton</p>
+  </aside>
+  <div class="hint">Drag orbit · scroll zoom · WASD manual drive</div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

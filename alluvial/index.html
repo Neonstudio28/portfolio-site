@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alluvial — Hydraulic Erosion Terrain Sculptor</title>
+  <meta name="description" content="Interactive terrain generation and real-time hydraulic droplet erosion: carve river valleys with rain, sculpt with brushes, and export the heightmap.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e12'/%3E%3Cpath d='M8 44 L20 22 L30 36 L40 16 L56 44 Z' fill='%236b6257'/%3E%3Cpath d='M8 44 L20 22 L26 32 L32 44 Z' fill='%233f9ac0' opacity='.7'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">{"imports":{"three":"../yokocho/vendor/three/three.module.js"}}</script>
+</head>
+<body>
+<main id="app">
+  <canvas id="stage" aria-label="Interactive hydraulic erosion terrain simulation"></canvas>
+  <section class="hud title-card">
+    <div class="live"><i></i>LIVE EROSION</div>
+    <h1>Alluvial</h1>
+    <p>Real-time hydraulic droplet erosion on a heightfield. Rain carves valleys, sediment settles in fans, and the mesh rebuilds as you sculpt.</p>
+  </section>
+  <section class="hud preset-panel" aria-label="Terrain presets">
+    <p class="eyebrow">Terrain</p>
+    <button class="preset active" data-preset="mountains" type="button"><b>Ridged mountains</b><span>sharp ranges · deep valleys</span></button>
+    <button class="preset" data-preset="mesas" type="button"><b>Mesas</b><span>terraced plateaus</span></button>
+    <button class="preset" data-preset="delta" type="button"><b>River delta</b><span>lowland · gentle slope</span></button>
+    <button class="preset" data-preset="crater" type="button"><b>Crater rim</b><span>ring ridge · bowl floor</span></button>
+  </section>
+  <section class="hud control-panel" aria-label="Simulation controls">
+    <div class="transport">
+      <button id="power" class="live-button" type="button">Pause</button>
+      <button class="brush-mode active" data-mode="rain" type="button">Rain</button>
+      <button class="brush-mode" data-mode="raise" type="button">Raise</button>
+      <button class="brush-mode" data-mode="lower" type="button">Lower</button>
+      <button id="export" type="button">Export PNG</button>
+      <a id="download" hidden></a>
+    </div>
+    <label class="slider"><span>Droplets/frame</span><input id="intensity" type="range" min="40" max="900" step="20" value="260"><output id="intensity-out">260</output></label>
+    <label class="slider"><span>Brush size</span><input id="brush-size" type="range" min="4" max="26" step="1" value="9"><output id="brush-size-out">9</output></label>
+    <div class="toggles">
+      <button id="water-overlay" aria-pressed="true" type="button">Water</button>
+      <button id="sediment-overlay" aria-pressed="true" type="button">Sediment</button>
+      <button id="flow-overlay" aria-pressed="true" type="button">Flow</button>
+      <button id="contours-overlay" aria-pressed="false" type="button">Contours</button>
+      <button id="notes-toggle" aria-pressed="false" type="button">Notes</button>
+    </div>
+  </section>
+  <aside class="hud telemetry" aria-label="Simulation telemetry">
+    <div><span>droplets</span><b id="droplets">0</b></div>
+    <div><span>eroded mass</span><b id="eroded">0.0</b></div>
+    <div><span>fps</span><b id="fps">—</b></div>
+    <div><span>draw calls</span><b id="draw">—</b></div>
+  </aside>
+  <aside class="hud notes" id="notes" hidden>
+    <p class="eyebrow">Simulation notes</p>
+    <h2>Droplet erosion, not a texture trick</h2>
+    <ul>
+      <li>Every frame, hundreds of individual droplets are spawned across the heightfield. Each descends the bilinearly interpolated gradient with inertia, gaining speed downhill.</li>
+      <li>A droplet's sediment capacity scales with speed, water and local slope. Over capacity it erodes the cells beneath; uphill or overloaded it deposits — building the fans and valley floors you see in tan.</li>
+      <li>The water channel fades slowly, leaving a trace of recent flow. The flow channel accumulates where droplets repeatedly pass, revealing emergent river networks.</li>
+      <li>Rain mode concentrates the droplet spawn distribution inside the brush radius, so you can carve a valley exactly where you drag. Raise/lower sculpts the heightfield directly and erosion adapts live.</li>
+      <li>Export PNG writes the current heightfield as a grayscale heightmap usable in any DCC or game engine.</li>
+    </ul>
+    <p class="keys">Space pause · 1 rain · 2 raise · 3 lower · shift-drag pan · right-drag pan</p>
+  </aside>
+  <div class="hint">Drag on terrain to apply brush · drag empty space orbits · scroll zooms · shift/right-drag pans</div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

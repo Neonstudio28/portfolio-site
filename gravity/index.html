@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gravity Lab — Orbital Mechanics Simulator</title>
+  <meta name="description" content="A real-time N-body orbital mechanics laboratory with fixed-step velocity-Verlet integration, collision merging, probe launching, orbit prediction and energy telemetry.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23010306'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%2347da84' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffb000'/%3E%3Ccircle cx='47' cy='22' r='4' fill='%2376e7ff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">{"imports":{"three":"../yokocho/vendor/three/three.module.js","three/addons/postprocessing/":"../yokocho/vendor/three/postprocessing/","three/addons/shaders/":"../yokocho/vendor/three/shaders/"}}</script>
+</head>
+<body>
+<main id="app">
+  <canvas id="stage" aria-label="N-body orbital mechanics simulation"></canvas>
+  <section class="hud title-card">
+    <div class="live"><i></i>LIVE N-BODY</div>
+    <h1>Gravity Lab</h1>
+    <p>Fixed-step orbital mechanics with probe launching, orbit prediction, collision merging and conservation telemetry.</p>
+  </section>
+  <section class="hud scenario-panel" aria-label="Scenarios">
+    <p class="eyebrow">Scenario</p>
+    <button class="scenario active" data-scenario="kepler" type="button"><b>Kepler system</b><span>star · planets · debris</span></button>
+    <button class="scenario" data-scenario="binary" type="button"><b>Binary cascade</b><span>twin stars · circumbinary worlds</span></button>
+    <button class="scenario" data-scenario="figure8" type="button"><b>Figure eight</b><span>periodic three-body orbit</span></button>
+  </section>
+  <section class="hud control-panel" aria-label="Simulation controls">
+    <div class="transport">
+      <button id="power" class="live-button" type="button">Pause</button>
+      <button id="probe" type="button" aria-pressed="false">Launch probe</button>
+      <button id="reset" type="button">Reset</button>
+      <button id="sound" type="button" aria-pressed="false">Sound</button>
+    </div>
+    <label class="slider"><span>Time warp</span><input id="warp" type="range" min="0.2" max="18" step="0.1" value="3"><output id="warp-out">3.0×</output></label>
+    <div class="toggles">
+      <button id="trails" aria-pressed="true" type="button">Trails</button>
+      <button id="labels" aria-pressed="true" type="button">Labels</button>
+      <button id="vectors" aria-pressed="false" type="button">Vectors</button>
+      <button id="notes-toggle" aria-pressed="false" type="button">Notes</button>
+    </div>
+    <div class="camera-row">
+      <button class="camera-mode active" data-mode="overview" type="button">Overview</button>
+      <button class="camera-mode" data-mode="follow" type="button">Follow</button>
+      <button class="camera-mode" data-mode="top" type="button">Top</button>
+    </div>
+  </section>
+  <aside class="hud telemetry" aria-label="Simulation telemetry">
+    <div><span>steps</span><b id="steps">0</b></div>
+    <div><span>bodies</span><b id="bodies">—</b></div>
+    <div><span>collisions</span><b id="collisions">0</b></div>
+    <div><span>energy drift</span><b id="energy">0.000%</b></div>
+    <div><span>angular momentum</span><b id="momentum">0.000</b></div>
+    <div><span>draw calls</span><b id="draw">—</b></div>
+  </aside>
+  <aside class="hud notes" id="notes" hidden>
+    <p class="eyebrow">Physics notes</p>
+    <h2>Not a canned orbit animation</h2>
+    <ul>
+      <li>Every body is advanced with fixed-step velocity Verlet integration: position uses current acceleration, then velocity averages old and new accelerations.</li>
+      <li>Scenario units are normalized rather than SI-scaled; the point is stability and structure, not planetarium-grade ephemerides.</li>
+      <li>Probe prediction copies the current state into a temporary system and integrates it forward without collisions, so the dashed path reacts to present gravitational geometry.</li>
+      <li>Collisions merge bodies using mass-weighted position and momentum conservation. Test debris is massless and can be removed by impacts.</li>
+      <li>Energy drift and angular momentum are live diagnostics. Large time warps accumulate more numerical error; the HUD makes that visible instead of hiding it.</li>
+    </ul>
+    <p class="keys">Space pause · P probe mode · 1–3 cameras · T trails · V vectors</p>
+  </aside>
+  <div class="hint" id="hint">Drag orbit · scroll zoom · probe mode: drag from empty space to set velocity</div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

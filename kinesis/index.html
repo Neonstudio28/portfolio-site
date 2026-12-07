@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kinesis — Interactive Marble Machine</title>
+  <meta name="description" content="A real-time kinetic marble machine with routed gravity tracks, elevating gears, synthesized percussion, and inspectable mechanics.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070a0f'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23f5b453' stroke-width='5'/%3E%3Ccircle cx='39' cy='25' r='6' fill='%2376e7ff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../yokocho/vendor/three/three.module.js",
+        "three/addons/postprocessing/": "../yokocho/vendor/three/postprocessing/",
+        "three/addons/shaders/": "../yokocho/vendor/three/shaders/",
+        "three/addons/geometries/": "../yokocho/vendor/three/geometries/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="app" aria-label="Kinesis interactive marble machine">
+    <canvas id="stage" aria-label="3D kinetic marble machine"></canvas>
+
+    <section class="hud hud-title" aria-label="Project title">
+      <p class="eyebrow">Kinesis / rolling ball sculpture</p>
+      <h1>Mechanical motion, made inspectable.</h1>
+      <p class="lede">A routed marble machine driven by lifting gears, alternate tracks, tuned percussion, and physically staged lighting.</p>
+    </section>
+
+    <section class="hud control-panel" aria-label="Machine controls">
+      <div class="transport-row">
+        <button id="power" class="power on" type="button" aria-pressed="true">Running</button>
+        <button id="sound" type="button" aria-pressed="false">Sound</button>
+        <button id="route" type="button">Route: alternate</button>
+      </div>
+      <label class="slider-row">
+        <span>Speed</span>
+        <input id="speed" type="range" min="0.45" max="1.65" step="0.01" value="1">
+        <output id="speed-readout">1.00×</output>
+      </label>
+      <div class="button-grid" aria-label="Camera modes">
+        <button class="camera-mode active" data-mode="overview" type="button">Overview</button>
+        <button class="camera-mode" data-mode="lift" type="button">Lift</button>
+        <button class="camera-mode" data-mode="follow" type="button">Follow</button>
+        <button class="camera-mode" data-mode="top" type="button">Top</button>
+      </div>
+      <div class="button-grid secondary">
+        <button id="xray" type="button" aria-pressed="false">X-ray</button>
+        <button id="labels" type="button" aria-pressed="true">Labels</button>
+        <button id="notes-toggle" type="button" aria-pressed="false">Notes</button>
+      </div>
+    </section>
+
+    <aside class="hud telemetry" aria-label="Machine telemetry">
+      <div><span>marbles</span><b id="marble-count">6</b></div>
+      <div><span>route</span><b id="route-readout">alternate</b></div>
+      <div><span>cycles</span><b id="cycle-count">0</b></div>
+      <div><span>draw calls</span><b id="draw-calls">—</b></div>
+    </aside>
+
+    <aside class="hud notes" id="notes" hidden>
+      <p class="eyebrow">Build notes</p>
+      <h2>Reference-driven mechanics</h2>
+      <ul>
+        <li>Twin-rail tracks are sampled from editable Catmull-Rom paths, then skinned as reusable tube geometry.</li>
+        <li>Gear lifts, marble routing, percussion triggers, and camera following share the same path parameterization.</li>
+        <li>The flip-flop distributor is inspired by classic wooden marble machines: alternating, locked-left, and locked-right modes.</li>
+        <li>Xylophone bars are tuned to a minor pentatonic ladder; hits are synchronized from marble positions rather than animation timers.</li>
+        <li>Labels, x-ray materials, adaptive pixel ratio, reduced-motion handling, and static geometry reuse are built into the scene.</li>
+      </ul>
+      <p class="keys">Space pause · 1–4 cameras · L route · X x-ray · M sound</p>
+    </aside>
+
+    <div class="hint" id="hint">Drag to orbit · scroll to zoom · click the brass flip-flop</div>
+    <div class="grain" aria-hidden="true"></div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

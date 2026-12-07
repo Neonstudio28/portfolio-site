@@ -1,0 +1,514 @@
+{
+  "started": "2026-12-07T00:02:52.163Z",
+  "base": "http://127.0.0.1:4174",
+  "endpoint": "http://localhost:29229",
+  "passed": true,
+  "totalChecks": 46,
+  "failed": [],
+  "results": [
+    {
+      "page": "landing",
+      "checks": [
+        {
+          "name": "ten project cards render",
+          "pass": true,
+          "details": {
+            "count": 10
+          }
+        },
+        {
+          "name": "all new artifact links present",
+          "pass": true,
+          "details": [
+            {
+              "href": "yokocho/",
+              "title": "Yokocho: Rain Study",
+              "image": true
+            },
+            {
+              "href": "catalina/",
+              "title": "Catalina Portfolio OS",
+              "image": true
+            },
+            {
+              "href": "kinesis/",
+              "title": "Kinesis",
+              "image": true
+            },
+            {
+              "href": "stride/",
+              "title": "Stride",
+              "image": true
+            },
+            {
+              "href": "gravity/",
+              "title": "Gravity Lab",
+              "image": true
+            },
+            {
+              "href": "alluvial/",
+              "title": "Alluvial",
+              "image": true
+            },
+            {
+              "href": "tessell/",
+              "title": "Tessell",
+              "image": true
+            },
+            {
+              "href": "tidal-fidelity/",
+              "title": "Tidal Fidelity",
+              "image": true
+            },
+            {
+              "href": "rain-console/",
+              "title": "Rain Console",
+              "image": true
+            },
+            {
+              "href": "balcony-test/",
+              "title": "Balcony Test",
+              "image": false
+            }
+          ]
+        },
+        {
+          "name": "visual thumbnails assigned",
+          "pass": true,
+          "details": [
+            {
+              "href": "yokocho/",
+              "title": "Yokocho: Rain Study",
+              "image": true
+            },
+            {
+              "href": "catalina/",
+              "title": "Catalina Portfolio OS",
+              "image": true
+            },
+            {
+              "href": "kinesis/",
+              "title": "Kinesis",
+              "image": true
+            },
+            {
+              "href": "stride/",
+              "title": "Stride",
+              "image": true
+            },
+            {
+              "href": "gravity/",
+              "title": "Gravity Lab",
+              "image": true
+            },
+            {
+              "href": "alluvial/",
+              "title": "Alluvial",
+              "image": true
+            },
+            {
+              "href": "tessell/",
+              "title": "Tessell",
+              "image": true
+            },
+            {
+              "href": "tidal-fidelity/",
+              "title": "Tidal Fidelity",
+              "image": true
+            },
+            {
+              "href": "rain-console/",
+              "title": "Rain Console",
+              "image": true
+            },
+            {
+              "href": "balcony-test/",
+              "title": "Balcony Test",
+              "image": false
+            }
+          ]
+        }
+      ],
+      "events": [],
+      "screenshot": "C:\\Users\\Administrator\\repos\\portfolio-site\\validation-output-final\\landing.png"
+    },
+    {
+      "page": "yokocho",
+      "checks": [
+        {
+          "name": "scene exposes runtime and stats",
+          "pass": true,
+          "details": {
+            "calls": 477,
+            "quality": "high"
+          }
+        },
+        {
+          "name": "delivery mode starts",
+          "pass": true,
+          "details": {
+            "title": "Pick up at the ramen counter",
+            "timer": "2:29",
+            "distance": "17m"
+          }
+        },
+        {
+          "name": "renderer errors absent",
+          "pass": true,
+          "details": []
+        }
+      ],
+      "events": [],
+      "screenshot": "C:\\Users\\Administrator\\repos\\portfolio-site\\validation-output-final\\yokocho.png"
+    },
+    {
+      "page": "kinesis",
+      "checks": [
+        {
+          "name": "marble simulation advances",
+          "pass": true,
+          "details": {
+            "paths": [
+              "collector",
+              "lift1",
+              "transfer1",
+              "lift2",
+              "spiral",
+              "xylo"
+            ],
+            "positions": [
+              1.785962524060264,
+              3.4545048851984292,
+              2.3992733686550314,
+              3.123316471711966,
+              2.2970542220972736,
+              2.5422237143383035
+            ]
+          }
+        },
+        {
+          "name": "route and x-ray controls mutate scene",
+          "pass": true,
+          "details": {
+            "route": "spiral",
+            "xray": 0.24
+          }
+        },
+        {
+          "name": "draw calls within budget",
+          "pass": true,
+          "details": {
+            "calls": 204,
+            "triangles": 86850
+          }
+        },
+        {
+          "name": "renderer errors absent",
+          "pass": true,
+          "details": []
+        }
+      ],
+      "events": [],
+      "screenshot": "C:\\Users\\Administrator\\repos\\portfolio-site\\validation-output-final\\kinesis.png"
+    },
+    {
+      "page": "stride",
+      "checks": [
+        {
+          "name": "autopilot locomotion advances",
+          "pass": true,
+          "details": {
+            "steps": 3,
+            "velocity": 0.6824404583094895
+          }
+        },
+        {
+          "name": "stance feet track terrain",
+          "pass": true,
+          "details": {
+            "maxContactError": 2.7755575615628914e-17
+          }
+        },
+        {
+          "name": "gait and skeleton controls work",
+          "pass": true,
+          "details": {
+            "gait": "ripple",
+            "markers": 6,
+            "shell": 0.18
+          }
+        },
+        {
+          "name": "draw calls within budget",
+          "pass": true,
+          "details": {
+            "calls": 151
+          }
+        },
+        {
+          "name": "renderer errors absent",
+          "pass": true,
+          "details": []
+        }
+      ],
+      "events": [],
+      "screenshot": "C:\\Users\\Administrator\\repos\\portfolio-site\\validation-output-final\\stride.png"
+    },
+    {
+      "page": "rain-console",
+      "checks": [
+        {
+          "name": "real click starts audio graph",
+          "pass": true,
+          "details": {
+            "running": true,
+            "state": "running",
+            "step": 11,
+            "downloadHidden": false,
+            "downloadText": "Download take · 0.0 MB"
+          }
+        },
+        {
+          "name": "recording produces download",
+          "pass": true,
+          "details": {
+            "downloadText": "Download take · 0.0 MB"
+          }
+        },
+        {
+          "name": "renderer/audio errors absent",
+          "pass": true,
+          "details": []
+        }
+      ],
+      "events": [],
+      "screenshot": "C:\\Users\\Administrator\\repos\\portfolio-site\\validation-output-final\\rain-console.png"
+    },
+    {
+      "page": "gravity",
+      "checks": [
+        {
+          "name": "simulation advances steps",
+          "pass": true,
+          "details": {
+            "steps": 645
+          }
+        },
+        {
+          "name": "energy drift small in kepler",
+          "pass": true,
+          "details": {
+            "drift": -0.0000016240760635778477
+          }
+        },
+        {
+          "name": "probe launch adds body",
+          "pass": true,
+          "details": {
+            "before": 84,
+            "after": 85
+          }
+        },
+        {
+          "name": "figure eight runs three bodies",
+          "pass": true,
+          "details": {
+            "bodies": 3,
+            "steps": 396
+          }
+        },
+        {
+          "name": "scenario reset restores belt",
+          "pass": true,
+          "details": {
+            "bodies": 85
+          }
+        },
+        {
+          "name": "errors absent",
+          "pass": true,
+          "details": []
+        }
+      ],
+      "events": [],
+      "screenshot": "C:\\Users\\Administrator\\repos\\portfolio-site\\validation-output-final\\gravity.png"
+    },
+    {
+      "page": "alluvial",
+      "checks": [
+        {
+          "name": "ambient erosion advances",
+          "pass": true,
+          "details": {
+            "droplets": 3514
+          }
+        },
+        {
+          "name": "manual droplet batch adds",
+          "pass": true,
+          "details": {
+            "before": 3514,
+            "after": 5014
+          }
+        },
+        {
+          "name": "eroded mass positive",
+          "pass": true,
+          "details": {
+            "eroded": 335.2626153418935
+          }
+        },
+        {
+          "name": "sculpt brush changes height",
+          "pass": true,
+          "details": {
+            "hBefore": 0.6279982924461365,
+            "hAfter": 0.6779983043670654
+          }
+        },
+        {
+          "name": "preset reset works",
+          "pass": true,
+          "details": {
+            "droplets": 0
+          }
+        },
+        {
+          "name": "export produces download",
+          "pass": true,
+          "details": {}
+        },
+        {
+          "name": "errors absent",
+          "pass": true,
+          "details": []
+        }
+      ],
+      "events": [],
+      "screenshot": "C:\\Users\\Administrator\\repos\\portfolio-site\\validation-output-final\\alluvial.png"
+    },
+    {
+      "page": "tessell",
+      "checks": [
+        {
+          "name": "collapse advances",
+          "pass": true,
+          "details": {
+            "collapsed": 2240
+          }
+        },
+        {
+          "name": "patterns extracted",
+          "pass": true,
+          "details": {
+            "patterns": 1965
+          }
+        },
+        {
+          "name": "sample switch rebuilds",
+          "pass": true,
+          "details": {
+            "sample": "circuit"
+          }
+        },
+        {
+          "name": "finish completes or reseeds",
+          "pass": true,
+          "details": {
+            "done": true,
+            "restarts": 0,
+            "collapsed": 2304
+          }
+        },
+        {
+          "name": "errors absent",
+          "pass": true,
+          "details": []
+        }
+      ],
+      "events": [],
+      "screenshot": "C:\\Users\\Administrator\\repos\\portfolio-site\\validation-output-final\\tessell.png"
+    },
+    {
+      "page": "tidal-fidelity",
+      "checks": [
+        {
+          "name": "debug api present",
+          "pass": true,
+          "details": {}
+        },
+        {
+          "name": "game enters run phase",
+          "pass": true,
+          "details": {
+            "phase": "run"
+          }
+        },
+        {
+          "name": "mining fills cargo",
+          "pass": true,
+          "details": {
+            "cargo": 5.099999999999999
+          }
+        },
+        {
+          "name": "deposit moves scrap to resources",
+          "pass": true,
+          "details": {
+            "res": 5.099999999999999
+          }
+        },
+        {
+          "name": "quota deposit tracked",
+          "pass": true,
+          "details": {
+            "deposited": 5
+          }
+        },
+        {
+          "name": "building construction works",
+          "pass": true,
+          "details": {
+            "w": 1,
+            "t": 1
+          }
+        },
+        {
+          "name": "tide wheel advances",
+          "pass": true,
+          "details": {
+            "t0": 0.01,
+            "t1": 0.05
+          }
+        },
+        {
+          "name": "errors absent",
+          "pass": true,
+          "details": []
+        }
+      ],
+      "events": [],
+      "screenshot": "C:\\Users\\Administrator\\repos\\portfolio-site\\validation-output-final\\tidal.png"
+    },
+    {
+      "page": "catalina",
+      "checks": [
+        {
+          "name": "desktop portfolio boots",
+          "pass": true,
+          "details": {
+            "title": "Harshit Verma — macOS Catalina Portfolio",
+            "windows": 0
+          }
+        },
+        {
+          "name": "errors absent",
+          "pass": true,
+          "details": []
+        }
+      ],
+      "events": [],
+      "screenshot": "C:\\Users\\Administrator\\repos\\portfolio-site\\validation-output-final\\catalina.png"
+    }
+  ]
+}

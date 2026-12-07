@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070d">
+  <meta name="description" content="Yokocho: Rain Study — a real-time procedural Tokyo alley nocturne with cinematic weather, explore mode and spatial audio.">
+  <meta property="og:title" content="Yokocho: Rain Study">
+  <meta property="og:description" content="A dense procedural Tokyo alley rendered in real time: rain, neon, steam, reflections and a cinematic camera.">
+  <meta property="og:type" content="website">
+  <title>Yokocho: Rain Study</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/postprocessing/": "./vendor/three/postprocessing/",
+        "three/addons/shaders/": "./vendor/three/shaders/",
+        "three/addons/utils/": "./vendor/three/utils/",
+        "three/addons/geometries/": "./vendor/three/geometries/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-label="Interactive rainy Tokyo alley. Drag to look around, or enter explore mode to walk with keyboard controls."></canvas>
+
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <div class="loader__frame">
+      <div class="loader__kicker">Portfolio experiment 07</div>
+      <h1><span>YOKOCHO</span><em>横丁</em></h1>
+      <p>rain study / real-time procedural nocturne</p>
+      <div class="loader__bar" aria-hidden="true"><i id="loader-bar"></i></div>
+      <div id="loader-status" class="loader__status">Preparing renderer</div>
+    </div>
+  </div>
+
+  <main class="hud" aria-label="Project interface">
+    <section class="title-card" aria-label="Project title">
+      <div class="eyebrow">YOKOCHO <span>横丁</span></div>
+      <h2>Rain Study</h2>
+      <p>Procedural alley · neon weather · delivery run</p>
+    </section>
+
+    <nav class="controls-panel" aria-label="Scene controls">
+      <button class="mode-button is-active" id="cinematic-button" type="button" title="Cinematic camera (C)">Cinematic</button>
+      <button class="mode-button" id="explore-button" type="button" title="Walk the alley (E)">Explore</button>
+      <button class="mode-button" id="quest-button" type="button" title="Delivery run (G)">Deliver</button>
+      <button class="icon-button" id="sound-button" type="button" title="Toggle sound (U)" aria-pressed="false">Sound</button>
+      <button class="icon-button" id="photo-button" type="button" title="Photo mode (H)">Photo</button>
+      <button class="icon-button" id="case-button" type="button" title="Technical notes (I)">Notes</button>
+    </nav>
+
+    <aside class="hint-card" id="hint-card">
+      <strong id="hint-title">Drag to look</strong>
+      <span id="hint-copy">The camera drifts by itself. Press E to walk.</span>
+    </aside>
+
+    <aside class="quest-panel" id="quest-panel" hidden>
+      <div class="quest-topline"><span id="quest-kicker">Midnight delivery</span><b id="quest-timer">2:30</b></div>
+      <h3 id="quest-title">Pick up at the ramen counter</h3>
+      <p id="quest-copy">Follow the beacon. Umbrellas slow you down.</p>
+      <div class="quest-progress" aria-hidden="true"><i id="quest-progress"></i></div>
+      <div class="quest-footer"><span id="quest-distance">--m</span><span id="quest-best">best —</span></div>
+    </aside>
+    <div class="quest-prompt" id="quest-prompt" hidden>F — Pick up the order</div>
+
+    <aside class="metrics" id="metrics" hidden>
+      <span><b id="fps">--</b> fps</span>
+      <span><b id="draws">--</b> calls</span>
+      <span><b id="tris">--</b> tris</span>
+      <span><b id="quality">high</b></span>
+    </aside>
+  </main>
+
+  <div class="photo-caption" id="photo-caption" hidden>
+    <span>YOKOCHO / rain study</span>
+    <span>real-time · procedural · 2026</span>
+  </div>
+
+  <section class="case-study" id="case-study" role="dialog" aria-modal="true" aria-label="Technical case study" hidden>
+    <div class="case-study__panel">
+      <button class="case-study__close" id="case-close" type="button" aria-label="Close technical notes">×</button>
+      <div class="case-study__intro">
+        <span>Technical notes</span>
+        <h2>Building a small world that feels inhabited</h2>
+        <p>Yokocho is intentionally compact: one lane, one weather system, one emotional register. The work is in the density — every sign, cable, shutter, reflection and sound is placed by rules rather than scattered as decoration. A timed delivery run turns the same space into a small systems-driven game.</p>
+      </div>
+      <div class="case-grid">
+        <article>
+          <h3>Procedural construction</h3>
+          <p>The lane is assembled from a kit of parameterized façades, shopfronts, sign brackets, pipes, vending machines, bicycles, lanterns and clutter. Placement is deterministic, so art direction can be tuned while the scene remains reproducible.</p>
+        </article>
+        <article>
+          <h3>Weather as a system</h3>
+          <p>Rain streaks are animated entirely in the vertex shader. Splash rings, puddle ripples, wet-road reflections, mist planes, lightning and drainage motion share the same time and wind uniforms, so the weather reads as one coherent system.</p>
+        </article>
+        <article>
+          <h3>Reference-driven detail</h3>
+          <p>The visual vocabulary comes from documentary photographs of Shimbashi, Asakusa and Shinjuku back alleys: vertical signboards, outdoor AC units, stacked crates, utility lines, shuttered storefronts, tarps and warm shop interiors against a blue night.</p>
+        </article>
+        <article>
+          <h3>Playable systems</h3>
+          <p>The delivery mode layers objective routing, distance-aware interaction, a countdown, persistent best runs, pedestrian collision slowdown and an animated world-space beacon onto the walking controller. No external model or texture payload is required; generated signage, merged static geometry and adaptive quality keep the scene deployable as a small static site.</p>
+        </article>
+      </div>
+      <dl class="fact-list">
+        <div><dt>Renderer</dt><dd>Three.js WebGL2</dd></div>
+        <div><dt>Assets</dt><dd>100% procedural</dd></div>
+        <div><dt>Payload</dt><dd id="payload-fact">2.3 MB static payload</dd></div>
+        <div><dt>Input</dt><dd>Mouse · touch · keyboard</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="touch-stick" id="touch-stick" hidden><i></i></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

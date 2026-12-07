@@ -1,11 +1,207 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>Tokyo Balcony Portfolio</title>
-<meta http-equiv="refresh" content="0; url=/balcony-test/">
-<link rel="canonical" href="/balcony-test/">
-<style>body{margin:0;display:grid;min-height:100vh;place-items:center;background:#111;color:#eee;font:15px system-ui,sans-serif}a{color:inherit}</style>
-<p>Opening <a href="/balcony-test/">Tokyo Balcony Portfolio</a>…</p>
-<script>location.replace('/balcony-test/')</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neon Studio28 — Real-time interactive portfolio</title>
+  <meta name="description" content="Portfolio of real-time interactive worlds, procedural environments, and polished browser-native creative technology.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="./" aria-label="Neon Studio28 home"><span class="brand-mark" aria-hidden="true"></span><span>Neon Studio28</span></a>
+    <nav aria-label="Portfolio navigation">
+      <a href="#work">Work</a>
+      <a href="yokocho/?notes=1">Process</a>
+      <a href="https://github.com/Neonstudio28" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="shell hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="kicker">Interactive portfolio / 2026</div>
+        <h1 id="hero-title">Real-time systems <em>with authored density.</em></h1>
+        <p class="lede">I build browser-native environments and instruments that behave like small games: procedural systems, cinematic lighting, spatial sound, tactile controls and performance instrumentation — shipped as fast static web experiences.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="yokocho/">Enter Yokocho</a>
+          <a class="button" href="yokocho/?notes=1">Read technical notes</a>
+        </div>
+        <div class="fact-row" aria-label="Portfolio facts">
+          <div class="fact"><b>WebGL2 / Three.js</b><span>rendering</span></div>
+          <div class="fact"><b>100% procedural</b><span>asset pipeline</span></div>
+          <div class="fact"><b>No build step</b><span>static deployment</span></div>
+        </div>
+      </div>
+
+      <div class="showcase" aria-label="Yokocho Rain Study preview">
+        <div class="browser-card">
+          <div class="browser-chrome" aria-hidden="true"><i></i><i></i><i></i><span>yokocho / live scene</span></div>
+          <img src="assets/yokocho-hero.jpg" alt="Rainy neon Tokyo alley rendered in real time with lanterns, signs, reflections and passing pedestrians" width="1440" height="960">
+          <div class="card-caption"><strong>Yokocho: Rain Study</strong><span>procedural alley · neon weather · spatial audio</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell work" id="work" aria-labelledby="work-title">
+      <div class="section-heading">
+        <h2 id="work-title">Selected experiments</h2>
+        <p>Each piece is built as a complete system rather than a visual sketch: interaction, sound, atmosphere, tooling and performance are part of the design.</p>
+      </div>
+      <div class="project-grid">
+        <a class="project-card featured" style="--project-image:url('assets/yokocho-hero.jpg')" href="yokocho/">
+          <span class="project-index">01</span>
+          <div>
+            <h3>Yokocho: Rain Study</h3>
+            <p>A dense procedural Tokyo alley with generated signage, wet asphalt reflections, shader-driven rain, animated pedestrians and a playable timed delivery run layered over the walking controller.</p>
+            <div class="project-meta"><span>Three.js</span><span>GLSL</span><span>WebAudio</span><span>Adaptive quality</span></div>
+          </div>
+        </a>
+        <a class="project-card secondary" style="--project-image:url('assets/catalina-hero.jpg')" href="catalina/">
+          <span class="project-index">02</span>
+          <div>
+            <h3>Catalina Portfolio OS</h3>
+            <p>A working macOS Catalina-inspired desktop portfolio with draggable window chrome, menu/status interactions, embedded projects and small browser-native games.</p>
+          </div>
+          <div class="project-meta"><span>Interface system</span><span>Vanilla JS</span><span>Games</span></div>
+        </a>
+        <a class="project-card secondary" style="--project-image:url('assets/kinesis-hero.jpg')" href="kinesis/">
+          <span class="project-index">03</span>
+          <div>
+            <h3>Kinesis</h3>
+            <p>An inspectable rolling-ball sculpture with meshing gear lifts, alternate gravity routes, tuned xylophone percussion, x-ray materials, camera modes and path-synchronized marble simulation.</p>
+          </div>
+          <div class="project-meta"><span>Kinetic simulation</span><span>Three.js</span><span>WebAudio</span></div>
+        </a>
+        <a class="project-card secondary" style="--project-image:url('assets/stride-hero.jpg')" href="stride/">
+          <span class="project-index">04</span>
+          <div>
+            <h3>Stride</h3>
+            <p>A hexapod locomotion lab with analytical yaw–pitch–pitch leg IK, world-space footstep state machines, terrain-following body pose, gait presets, skeleton inspection and live phase telemetry.</p>
+          </div>
+          <div class="project-meta"><span>Inverse kinematics</span><span>Locomotion</span><span>Three.js</span></div>
+        </a>
+        <a class="project-card secondary" style="--project-image:url('assets/gravity-hero.jpg')" href="gravity/">
+          <span class="project-index">05</span>
+          <div>
+            <h3>Gravity Lab</h3>
+            <p>A real-time N-body orbital mechanics laboratory with fixed-step velocity-Verlet integration, drag-to-launch probes, forward orbit prediction, momentum-conserving collision merging and live conservation telemetry.</p>
+          </div>
+          <div class="project-meta"><span>N-body physics</span><span>Numerical integration</span><span>Three.js</span></div>
+        </a>
+        <a class="project-card secondary" style="--project-image:url('assets/alluvial-hero.jpg')" href="alluvial/">
+          <span class="project-index">06</span>
+          <div>
+            <h3>Alluvial</h3>
+            <p>A hydraulic erosion laboratory: thousands of simulated droplets carve valleys into a live heightfield, with rain/raise/lower brushes, sediment and flow visualization, terrain presets and heightmap export.</p>
+          </div>
+          <div class="project-meta"><span>Erosion simulation</span><span>Typed arrays</span><span>Three.js</span></div>
+        </a>
+        <a class="project-card secondary" style="--project-image:url('assets/tessell-hero.jpg')" href="tessell/">
+          <span class="project-index">07</span>
+          <div>
+            <h3>Tessell</h3>
+            <p>A wave-function-collapse synthesis lab: overlapping pattern extraction with symmetry augmentation, entropy-minimizing collapse, incremental AC propagation on packed bitmasks, live superposition and entropy rendering.</p>
+          </div>
+          <div class="project-meta"><span>Constraint solving</span><span>WFC</span><span>Canvas 2D</span></div>
+        </a>
+        <a class="project-card secondary" style="--project-image:url('assets/tidal-fidelity-hero.jpg')" href="tidal-fidelity/">
+          <span class="project-index">08</span>
+          <div>
+            <h3>Tidal Fidelity</h3>
+            <p>A survival logistics RTS on a drowning basalt plateau: pilot a hauler drone, mine glowing veins, raise auto-mining workers and pulse turrets, and hold the hub through the sixty-second tide wheel as crabs come ashore.</p>
+          </div>
+          <div class="project-meta"><span>RTS game</span><span>Three.js</span><span>WebAudio</span></div>
+        </a>
+        <a class="project-card secondary" style="--project-image:url('assets/verdant-hero.jpg')" href="verdant/">
+          <span class="project-index">09</span>
+          <div>
+            <h3>Verdant</h3>
+            <p>A procedural botany studio: Honda-model parametric branching with tropism and taper ratios, phyllotaxis leaf scatter, vertex-shader wind bending, growth animation from seedling, and a season wheel that repaints or sheds the canopy live.</p>
+          </div>
+          <div class="project-meta"><span>L-systems</span><span>GLSL</span><span>Instancing</span></div>
+        </a>
+        <a class="project-card secondary" style="--project-image:url('assets/cartographer-hero.jpg')" href="cartographer/">
+          <span class="project-index">10</span>
+          <div>
+            <h3>Cartographer</h3>
+            <p>A procedural fantasy atlas: fbm heightfields carved by fifty thousand erosion droplets, valley-traced river systems, latitude-altitude biome classification, settlement placement weighted by coast and water, generated names — inked onto parchment.</p>
+          </div>
+          <div class="project-meta"><span>World generation</span><span>Erosion</span><span>Canvas 2D</span></div>
+        </a>
+        <a class="project-card secondary" style="--project-image:url('assets/physarum-hero.jpg')" href="physarum/">
+          <span class="project-index">11</span>
+          <div>
+            <h3>Physarum</h3>
+            <p>A slime mold network laboratory recreating the Tokyo rail experiment: tens of thousands of pheromone-depositing agents self-organize into transport networks between food sources — then salt hazards and pruning reshape them live, with connectivity analysis.</p>
+          </div>
+          <div class="project-meta"><span>Agent simulation</span><span>Emergence</span><span>Canvas 2D</span></div>
+        </a>
+        <a class="project-card secondary" style="--project-image:url('assets/rain-console-hero.jpg')" href="rain-console/">
+          <span class="project-index">12</span>
+          <div>
+            <h3>Rain Console</h3>
+            <p>A generative WebAudio nocturne instrument with a visible 16-step sequencer, procedural rain synthesis, performance filtering, spectrum visualization and local take recording.</p>
+          </div>
+          <div class="project-meta"><span>WebAudio</span><span>DSP</span><span>Sequencer</span></div>
+        </a>
+        <a class="project-card secondary" href="balcony-test/">
+          <span class="project-index">13</span>
+          <div>
+            <h3>Balcony Test</h3>
+            <p>An earlier atmospheric Tokyo balcony experiment exploring environmental storytelling, embedded interfaces and ambient interaction.</p>
+          </div>
+          <div class="project-meta"><span>WebGL</span><span>Interface study</span><span>Ambience</span></div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+
+    <section class="shell craft" id="craft" aria-labelledby="craft-title">
+      <div class="section-heading">
+        <h2 id="craft-title">Engineering depth</h2>
+        <p>The visible artifacts are only half the work. The other half is measurement, correctness invariants and tooling that makes the quality repeatable.</p>
+      </div>
+      <div class="craft-grid">
+        <div class="craft-card">
+          <span class="craft-index">A</span>
+          <h3>Browser validation harness</h3>
+          <p><code>tools/validate-portfolio.mjs</code> drives every artifact in real browser tabs over raw Chrome DevTools Protocol — no test framework dependency. It exercises primary controls with trusted input events, asserts numerical invariants (integrator energy drift, foot-ground contact error, marble cycle completion) and watches for console errors across <b>38 checks</b>.</p>
+        </div>
+        <div class="craft-card">
+          <span class="craft-index">B</span>
+          <h3>Draw-call forensics</h3>
+          <p>Performance work is measured, not guessed: transmissive glass was costing a hidden second scene render pass in Yokocho (831 → 462 draw calls when replaced), gear geometry in Kinesis is instanced (368 → ~204), and post-processing pipelines reset <code>renderer.info</code> manually because per-pass auto-reset hides the real numbers.</p>
+        </div>
+        <div class="craft-card">
+          <span class="craft-index">C</span>
+          <h3>Correctness as a feature</h3>
+          <p>Gravity Lab displays its own energy drift live — numerical error is telemetry, not something to hide. Collisions conserve momentum. Erosion brushes are distance-weighted because single-cell pits produce the classic spike artifact. Figure-eight initial conditions are the real Chenciner–Montgomery values.</p>
+        </div>
+        <div class="craft-card">
+          <span class="craft-index">D</span>
+          <h3>Agentic skills pack</h3>
+          <p>The <a href="https://github.com/Neonstudio28/portfolio-site/tree/devin/1796584927-yokocho-rain-study/skills" rel="noreferrer"><code>skills/</code> directory</a> distills the session's verified lessons into three production-grade skills for AI agents: artifact architecture, CDP browser validation, and procedural WebAudio. Written as installable agent skills; readable as engineering notes.</p>
+        </div>
+      </div>
+    </section>
+
+  <footer class="shell footer">
+    <span>Built as static HTML / CSS / JavaScript</span>
+    <a href="https://github.com/Neonstudio28/portfolio-site" rel="noreferrer">Source repository</a>
+  </footer>
+
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const card = document.querySelector('.browser-card');
+      addEventListener('pointermove', (event) => {
+        const x = event.clientX / innerWidth - 0.5;
+        const y = event.clientY / innerHeight - 0.5;
+        card.style.transform = `rotateX(${3 - y * 3}deg) rotateY(${-7 + x * 5}deg) rotateZ(1deg)`;
+      }, { passive: true });
+    }
+  </script>
+</body>
+</html>

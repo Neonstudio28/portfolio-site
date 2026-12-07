@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidal Fidelity — survival logistics on a drowning plateau</title>
+<meta name="description" content="Real-time survival logistics game: mine, haul, build and defend a settlement on a basalt plateau before the tide returns.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23041018'/%3E%3Cpath d='M8 44q8-10 16 0t16 0 16 0' fill='none' stroke='%2337e0c8' stroke-width='3'/%3E%3Ccircle cx='32' cy='26' r='8' fill='%23ffb54d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+<script type="importmap">{"imports":{"three":"../yokocho/vendor/three/three.module.js","three/addons/postprocessing/":"../yokocho/vendor/three/postprocessing/","three/addons/shaders/":"../yokocho/vendor/three/shaders/"}}</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="intro" class="overlay">
+  <div class="intro-card">
+    <div class="kicker">SURVIVAL LOGISTICS / REAL-TIME</div>
+    <h1>Tidal Fidelity</h1>
+    <p class="lede">The plateau drowns on a sixty-second wheel. Mine the glowing veins, haul ore home, raise workers and turrets — and be inside the walls when the crabs come with the water.</p>
+    <div class="intro-keys">
+      <span><b>WASD / arrows</b> pilot hauler</span>
+      <span><b>click ground</b> move order</span>
+      <span><b>hover a vein</b> auto-mine</span>
+      <span><b>return to hub</b> deposit &amp; build</span>
+    </div>
+    <button id="launch" class="primary">Deploy to the plateau</button>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div class="panel resources" id="resources"></div>
+  <div class="panel build" id="build">
+    <div class="panel-title">FABRICATE</div>
+    <button data-build="worker"><b>Worker drone</b><span id="cost-worker"></span></button>
+    <button data-build="turret"><b>Pulse turret</b><span id="cost-turret"></span></button>
+    <button data-build="wall"><b>Power wall</b><span id="cost-wall"></span></button>
+    <div class="hint" id="build-hint">return to hub to fabricate</div>
+  </div>
+  <div class="panel mission" id="mission">
+    <div class="panel-title" id="mission-title">ROUND 1</div>
+    <div id="mission-body"></div>
+    <div class="tide-wrap"><div class="tide-label">TIDE</div><div class="tide-bar"><div id="tide-fill"></div></div><div id="tide-clock">0:00</div></div>
+  </div>
+  <div class="cargo" id="cargo"></div>
+  <div id="toast"></div>
+</div>
+
+<div id="settle" class="overlay" hidden>
+  <div class="intro-card">
+    <div class="kicker">ROUND COMPLETE</div>
+    <h1 id="settle-title">Settlement payout</h1>
+    <div id="settle-body"></div>
+    <button id="next-round" class="primary">Start next round</button>
+  </div>
+</div>
+
+<div id="gameover" class="overlay" hidden>
+  <div class="intro-card">
+    <div class="kicker danger">HULL BREACHED</div>
+    <h1>The tide takes all</h1>
+    <p class="lede" id="gameover-body"></p>
+    <button onclick="location.reload()" class="primary">Redeploy</button>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
