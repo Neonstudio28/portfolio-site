@@ -77,7 +77,7 @@ export class Physarum {
         const d = Math.hypot(xx - x, yy - y);
         if (d < R) {
           const i = yy * this.w + xx;
-          const v = amount * (1 - d / R) * 0.09;
+          const v = amount * (1 - d / R) * 0.27;
           if (v > this.attract[i]) this.attract[i] = v;
         }
       }
