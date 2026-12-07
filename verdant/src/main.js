@@ -42,30 +42,30 @@ scene.add(rim);
 // ---------- species definitions (Honda-model inspired) ----------
 const SPECIES = {
   sakura: {
-    label: 'sakura', seed: 7,
+    label: 'sakura', seed: 7, leader: 0.25,
     depth: 7, baseLen: 3.4, lenRatio: 0.72, baseRad: 0.34, taper: 0.62,
     branches: 2, spread: 0.62, pitch: 0.78, pitchVar: 0.3, tropism: 0.06,
     leafEvery: 2, leafCount: 5, leafScale: 0.34, leafShape: 'blossom',
-    palette: { spring: [1.0, 0.62, 0.72], summer: [0.42, 0.72, 0.32], autumn: [0.9, 0.5, 0.3], winter: [0.9, 0.5, 0.3] },
+    palette: { spring: [1.0, 0.42, 0.6], summer: [0.42, 0.72, 0.32], autumn: [0.9, 0.5, 0.3], winter: [0.9, 0.5, 0.3] },
     blossomSpring: true,
   },
   pine: {
-    label: 'pine', seed: 23,
+    label: 'pine', seed: 23, leader: 0.92,
     depth: 7, baseLen: 3.0, lenRatio: 0.78, baseRad: 0.3, taper: 0.7,
-    branches: 4, spread: 1.05, pitch: 1.15, pitchVar: 0.18, tropism: -0.05,
-    leafEvery: 1, leafCount: 7, leafScale: 0.3, leafShape: 'needle',
+    branches: 4, spread: 1.05, pitch: 1.32, pitchVar: 0.12, tropism: -0.12,
+    leafEvery: 1, leafCount: 5, leafScale: 0.17, leafShape: 'needle',
     palette: { spring: [0.16, 0.4, 0.24], summer: [0.12, 0.36, 0.2], autumn: [0.14, 0.38, 0.2], winter: [0.2, 0.36, 0.24] },
     evergreen: true,
   },
   maple: {
-    label: 'maple', seed: 41,
+    label: 'maple', seed: 41, leader: 0.35,
     depth: 7, baseLen: 3.2, lenRatio: 0.7, baseRad: 0.36, taper: 0.58,
     branches: 2, spread: 0.72, pitch: 0.66, pitchVar: 0.34, tropism: 0.1,
     leafEvery: 2, leafCount: 6, leafScale: 0.42, leafShape: 'broad',
     palette: { spring: [0.5, 0.8, 0.3], summer: [0.24, 0.56, 0.22], autumn: [0.95, 0.32, 0.1], winter: [0.95, 0.32, 0.1] },
   },
   baobab: {
-    label: 'baobab', seed: 59,
+    label: 'baobab', seed: 59, leader: 0.55,
     depth: 6, baseLen: 4.6, lenRatio: 0.5, baseRad: 1.05, taper: 0.5,
     branches: 4, spread: 0.9, pitch: 0.95, pitchVar: 0.22, tropism: 0.28,
     leafEvery: 1, leafCount: 5, leafScale: 0.3, leafShape: 'broad',
@@ -105,18 +105,25 @@ function growTree(spec, seed) {
     }
 
     const n = depth === 0 ? Math.max(2, spec.branches - 1) : (depth < 2 ? spec.branches : 2);
+    const leader = spec.leader ?? 0.3;
     for (let i = 0; i < n; i++) {
-      // rotate dir around a random perpendicular axis by pitch, plus twist around dir
       const axis = new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).cross(dir).normalize();
       if (axis.lengthSq() < 0.01) axis.set(1, 0, 0);
-      const pitch = spec.pitch + (rand() - 0.5) * 2 * spec.pitchVar;
+      let pitch, lenScale, radScale = 1;
+      if (i === 0) {
+        // leader: continues near the parent direction, keeps most of the length
+        pitch = (1 - leader) * spec.pitch * 0.5 + (rand() - 0.5) * spec.pitchVar * 0.6;
+        lenScale = 1.0;
+      } else {
+        pitch = spec.pitch + (rand() - 0.5) * 2 * spec.pitchVar;
+        lenScale = 0.8;
+        radScale = 0.8;
+      }
       const nd = dir.clone().applyAxisAngle(axis, pitch * (0.6 + rand() * 0.8));
-      // spread rotation around the trunk axis for radial distribution
-      nd.applyAxisAngle(dir, (i / n) * Math.PI * 2 * spec.spread + rand() * 0.6);
-      // tropism bends toward/away from vertical
+      if (i > 0) nd.applyAxisAngle(dir, (i / n) * Math.PI * 2 * spec.spread + rand() * 0.6);
       const t = new THREE.Vector3().copy(up).multiplyScalar(spec.tropism);
       nd.add(t).normalize();
-      branch(end, nd, len * spec.lenRatio * (0.85 + rand() * 0.3), rad * spec.taper, depth + 1, birth + 1);
+      branch(end, nd, len * spec.lenRatio * lenScale * (0.85 + rand() * 0.3), rad * spec.taper * radScale, depth + 1, birth + 1);
     }
     // continuation shoot (main axis persists) — except at trunk
     if (depth > 0 || n === 0) return;
@@ -164,7 +171,7 @@ function buildBranchMesh(branches) {
         normals.push(n.x, n.y, n.z);
         verts.push(ringPts[ringPts.length - 1].x, ringPts[ringPts.length - 1].y, ringPts[ringPts.length - 1].z);
         births.push(br.birth);
-        flexes.push(Math.min(1, br.depth / 7) * 0.35);
+        flexes.push(0.08 + Math.min(1, br.depth / 7) * 0.65);
       }
     }
     for (let k = 0; k < RADIAL; k++) {
@@ -205,7 +212,7 @@ function injectTreeShaders(mat, isLeaf, evergreen) {
         vBirth = birth;
         ${isLeaf ? 'vHue = hue;' : 'vHue = 0.0;'}
         float hFactor = clamp(transformed.y / 11.0, 0.0, 1.0);
-        float swayAmp = uWind * uSway * (flex + 0.05) * hFactor;
+        float swayAmp = uWind * uSway * (flex + 0.05) * hFactor * 1.7;
         float ph = uTime * 1.4 + transformed.y * 0.32 + transformed.x * 0.13 + transformed.z * 0.17;
         transformed.x += sin(ph) * swayAmp * 0.6;
         transformed.z += cos(ph * 0.83 + 1.7) * swayAmp * 0.45;
