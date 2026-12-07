@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartographer — procedural atlas generator</title>
+<meta name="description" content="Procedural fantasy atlas: erosion-carved heightfields become river systems, biomes, settlements and parchment-rendered maps with generated names.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f0e6c8'/%3E%3Cpath d='M10 44q10-16 20-8t22-14' fill='none' stroke='%234a6a8a' stroke-width='3'/%3E%3Ccircle cx='44' cy='20' r='4' fill='%23c03828'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<canvas id="map"></canvas>
+<div class="panel left">
+  <div class="kicker">PROCEDURAL ATLAS</div>
+  <h1>Cartographer</h1>
+  <p class="lede">A heightfield is carved by fifty thousand droplets, read for rivers and watersheds, classified into biomes, settled where the land allows — then inked onto parchment. Every name is generated; every map is a seed.</p>
+  <div class="row"><button id="regen">new world</button><button id="export">export png</button></div>
+  <div class="row slim"><label>sea level</label><input id="sealevel" type="range" min="20" max="55" value="38"></div>
+  <div class="row slim"><label>rainfall</label><input id="rainfall" type="range" min="20" max="100" value="65"></div>
+  <div class="row slim"><label>labels</label><input id="labels" type="checkbox" checked></div>
+</div>
+<div class="panel info" id="info" hidden></div>
+<div class="hint" id="hint">drag to pan · scroll to zoom · hover for regions</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
