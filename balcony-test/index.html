@@ -52,7 +52,8 @@ const remove = () => {
 // it starts the ambience muted, and the reveal unmutes it and fades it in.
 const tracks = [
   { audio: new Audio('../balcony_output/audio/breeze.mp3'), volume: .12 },
-  { audio: new Audio('../balcony_output/audio/wind_chimes_bells.mp3'), volume: .11 }
+  { audio: new Audio('../balcony_output/audio/wind_chimes_bells.mp3'), volume: .11 },
+  { audio: new Audio('../balcony_output/audio/school_rooftop_loop.mp3'), volume: .07 }
 ];
 for (const { audio } of tracks) Object.assign(audio, { loop: true, muted: true });
 let soundUnlocked = false;
